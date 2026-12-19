@@ -194,6 +194,37 @@ demo that drifts from its reference fails the build.
 - **Accessibility is not optional.** Every reference states the WCAG criteria it
   satisfies, including keyboard handling and focus management.
 
+## Contributing
+
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the full guide; the
+short version:
+
+1. Read [CLAUDE.md](CLAUDE.md) for the commands and the rules every file under
+   `skills/` must follow, and [docs/component-spec.md](docs/component-spec.md) for
+   the authoring contract. Its stability section says what counts as a breaking
+   change.
+2. Set up and run the gate:
+
+   ```
+   npm install && npx playwright install chromium
+   bash scripts/check.sh
+   ```
+
+3. Change a component's code in its reference, then regenerate the demo with
+   `node scripts/build-demos.mjs`. Never hand-edit the generated component regions of
+   a demo; the page around them (its markup, styling and wiring) is hand-written and
+   yours to edit.
+4. A new component needs its skill folder, a browser test in `tests/e2e/` for every
+   WCAG criterion it claims, and at least three trigger scenarios in `evals/`.
+   `/new-component` walks the whole running order in Claude Code.
+5. Open one pull request per change, with a conventional commit title such as
+   `fix(ui-tabs): ...`. `main` is protected, so the `check` status must pass before
+   it merges. Add a [CHANGELOG.md](CHANGELOG.md) line when users will notice the
+   change.
+
+Report security issues privately, as [SECURITY.md](SECURITY.md) describes, not in a
+public issue.
+
 ## License
 
 MIT
