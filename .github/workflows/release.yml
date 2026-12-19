@@ -29,6 +29,16 @@ jobs:
     outputs:
       tag: ${{ steps.notes.outputs.tag }}
     steps:
+      # Releases are cut from main only.
+      - name: Require main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Releases run from main only; this run is on $REF."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
