@@ -61,8 +61,11 @@ test('dialog: initial focus lands on the safe choice, not the header close contr
   const sel = await dialogSel(page);
   await page.locator(OPENER).first().click();
   expect(await isOpen(page, sel)).toBe(true);
-  const onHeaderClose = await focusMatches(page, `${sel} [data-part="header"] [data-dialog-close]`);
-  expect(onHeaderClose, `focus landed on ${await focused(page)}`).toBe(false);
+  // The safe choice is the footer control that dismisses the dialog (it carries
+  // data-dialog-close). Asserting where focus lands, not only where it must not, also
+  // rejects a page that autofocuses the destructive action.
+  const onSafeChoice = await focusMatches(page, `${sel} [data-part="footer"] [data-dialog-close]`);
+  expect(onSafeChoice, `focus landed on ${await focused(page)}`).toBe(true);
 });
 
 test('dialog: Escape closes it and focus returns to the opener', async ({ page }) => {

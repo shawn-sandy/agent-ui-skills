@@ -46,7 +46,26 @@ test('box: the invert variant swaps foreground and background together', async (
 });
 
 test('box: text at twice the size grows the box rather than clipping it', async ({ page }) => {
+  // Text inside every box, read before and after the root size doubles. A page that
+  // pins its text in pixels never enlarges, so the overflow check below would pass
+  // without being exercised; the ratio check makes that a failure instead.
+  const sizes = () =>
+    page.locator('.auk-box').evaluateAll((els) =>
+      els.map((el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+          acceptNode: (n) => ((n.textContent ?? '').trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
+        });
+        const text = walker.nextNode();
+        const host = (text?.parentElement ?? el) as Element;
+        return parseFloat(getComputedStyle(host).fontSize);
+      }),
+    );
+  const before = await sizes();
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  const after = await sizes();
+  after.forEach((size, i) => {
+    expect(size / before[i], `box ${i} text went from ${before[i]}px to ${size}px`).toBeGreaterThanOrEqual(1.9);
+  });
   const clipped = await page.locator('.auk-box').evaluateAll((els) =>
     els.filter((el) => el.scrollHeight > el.clientHeight + 1).length,
   );
