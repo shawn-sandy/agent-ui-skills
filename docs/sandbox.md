@@ -124,8 +124,10 @@ the shape docs/sandbox.md shows, naming the hooks each page chose. Then run
 `bash scripts/sandbox.sh all` and report the skill x stack results.
 ```
 
-The pages measured below were built this way, in one session, from the skills at
-auk 0.1.0 (`main` 14b7068).
+The pages measured below were built from this prompt, in one session, from the skill
+files at auk 0.1.0 (`main` 1c8d83a). That session read the skills from the checkout,
+not from an installed plugin, and skipped the skills' "compare with the demo" step,
+because the prompt forbids opening a demo.
 
 ## Running it
 
@@ -169,40 +171,45 @@ found a skill defect.
 
 ## Results
 
-Measured on 2026-12-19 against auk 0.1.0 (`main` 14b7068): Google Chrome for Testing
-158.0.8127.107 (`PW_CHANNEL=chrome`), Playwright 1.66.1, axe-core 4.14.1.
-React stack: React 19.3.1, Vite 8.4.4, @vitejs/plugin-react 6.3.1, TypeScript 7.1.2.
-Astro stack: Astro 7.5.2. HTML stack: Python 3.13 `http.server`.
-Checks passed / run on the first run: 130 passed and 2 failed, the same on two
-consecutive runs. Both failures are resolved; see Resolved defects below.
+Measured on 2026-12-19 against auk 0.1.0 (`main` 1c8d83a), with pages rebuilt from
+the skills at that commit: Playwright's bundled Chromium 161.0.8219.4 (Chrome for
+Testing), Playwright 1.66.1, axe-core 4.14.1. React stack: React 19.3.1, Vite 8.4.4,
+@vitejs/plugin-react 6.3.1, TypeScript 7.1.2. Astro stack: Astro 7.5.2. HTML stack:
+Python 3.13.1 `http.server`.
+
+The first run passed 129 of 132 checks. The 3 failures were one page error, not a
+skill defect: the `behind` hook on each popover page named the table's Name sort
+button, which the open popover covered, so the click landed on the popover heading.
+The `demo` project passed the same check. Moving the Columns trigger to the toolbar's
+inline end, so the popover no longer covers that button, fixed all three. The first
+run after that fix passed **132 of 132**, and a second run agreed:
 
 | Skill | demo (repo) | HTML | React | Astro |
 | --- | --- | --- | --- | --- |
 | `ui-box` | 4/4 | 4/4 | 4/4 | 4/4 |
 | `ui-button` | 6/6 | 6/6 | 6/6 | 6/6 |
 | `ui-alert` | 4/4 | 4/4 | 4/4 | 4/4 |
-| `ui-dialog` | 8/8 | 8/8 | **7/8** | 8/8 |
+| `ui-dialog` | 8/8 | 8/8 | 8/8 | 8/8 |
 | `ui-tabs` | 5/5 | 5/5 | 5/5 | 5/5 |
-| `ui-popover` | 6/6 | 6/6 | **5/6** | 6/6 |
+| `ui-popover` | 6/6 | 6/6 | 6/6 | 6/6 |
+
+No skill defects are open.
 
 ## Resolved defects
 
-The first run found two skill defects, both in the React stack, and both with one
-cause: the skill told a typed projection to use React's `autoFocus` prop. A
-client-rendered app turns that prop into a `focus()` call at mount and never writes the
-`autofocus` attribute; the dialog and popover are closed at mount, so the call does
-nothing, and `showModal()` or the popover then finds no attribute to honour.
+History from the earlier build at `main` 14b7068: its first run found two skill
+defects, both in the React stack, with one cause. The skill told a typed projection to
+use React's `autoFocus` prop, which a client-rendered app turns into a `focus()` call
+at mount instead of an `autofocus` attribute, so a closed dialog or popover had no
+attribute to honour when it opened.
 
 1. **`ui-dialog`, React:** initial focus landed on the header close control instead of
    the safe footer action.
 2. **`ui-popover`, React:** the initial-focus target never took focus; it stayed on the
    trigger.
 
-Fixed in `ui-compose` (a native attribute the browser reads later must be written as an
-attribute, for example from a ref) and in both `references/react-demo.tsx` files, which
-now set `autofocus` from a ref. `tests/unit/react-demo-autofocus.spec.ts` rejects
-`autoFocus` in any projection demo.
-
-Re-run on 2026-12-19 after rebuilding the React pages to the fixed guidance: **132 of
-132 checks passed** across the demo, HTML, React and Astro, with the same toolchain as
-above.
+Fixed in `ui-compose`, which now says a native attribute the browser reads later must
+be written as an attribute, for example from a ref, and in both
+`references/react-demo.tsx` files. `tests/unit/react-demo-autofocus.spec.ts` rejects
+`autoFocus` in any projection demo. The rebuild at `main` 1c8d83a followed that
+guidance and both checks passed on its React pages.
