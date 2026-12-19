@@ -49,6 +49,10 @@ a { color: #1a56db; } a:hover { color: #1e429f; }
     flex-direction: column;
   }
 
+  html:has(.auk-dialog[open]:modal) {
+    overflow: hidden;
+  }
+
   .auk-dialog [data-part="header"] {
     display: flex;
     align-items: flex-start;
