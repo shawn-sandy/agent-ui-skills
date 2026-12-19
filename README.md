@@ -2,8 +2,9 @@
 
 ![Agent UI Skills. Six hairline component specimens on a dot grid: box, button with a blue focus ring, alert, dialog over an inert page, tabs, and a popover rising above its cell. Six components, one skills tree, nothing installed.](docs/hero.png)
 
-Vendor-neutral UI component skills for AI coding agents. The plugin and its marketplace
-are named `auk`; the repository keeps the name `agent-ui-skills`.
+Vendor-neutral UI component skills for AI coding agents. The repository, plugin and
+marketplace are named `auk`; until 0.1.0 all three were `agent-ui-skills`, and GitHub
+redirects the old repository address.
 
 Each component skill describes one UI component and ships a complete reference: semantic HTML
 with a real accessibility contract, plain CSS driven by custom properties, and
@@ -70,7 +71,7 @@ The repository is both a plugin and its own marketplace.
 **Skills CLI**
 
 ```
-npx skills add shawn-sandy/agent-ui-skills
+npx skills add shawn-sandy/auk
 ```
 
 One command installs the nine skills into Claude Code, Codex, Cursor, Copilot and the
@@ -79,7 +80,7 @@ other agents the CLI supports.
 **Claude Code**
 
 ```
-/plugin marketplace add shawn-sandy/agent-ui-skills
+/plugin marketplace add shawn-sandy/auk
 /plugin install auk@auk
 ```
 
