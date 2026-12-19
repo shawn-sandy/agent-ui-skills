@@ -21,3 +21,6 @@ evals/results/
 .claude/hook-cache/
 # Local artifact inbox written by the save-artifact skill; the committed copy lives under docs/artifacts/
 .claude/artifacts/
+
+# Cross-framework sandbox builds (docs/sandbox.md). Generated pages are never committed.
+/sandbox/
