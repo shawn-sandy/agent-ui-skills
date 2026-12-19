@@ -43,6 +43,11 @@ PATH for `npm run check` to pass. `--prove` re-runs gates 1-4 against the broken
 fixtures; gates 5 and 6 have no failure proof, so a silently weakened Playwright suite
 or manifest check would not be caught by it.
 
+Gate 5 runs without `--strict` by Shawn's decision. `claude plugin validate .`
+warns "CLAUDE.md at the plugin root is not loaded as project context", and `--strict`
+turns that warning into a failure. This CLAUDE.md is the repository's own guidance and
+stays where it is, so the warning is expected.
+
 ## Component code exists twice
 
 `references/<name>.md` is the source. `references/demo.html` is generated from it - the
