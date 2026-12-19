@@ -155,8 +155,8 @@ Measured on 2026-12-19 against auk 0.1.0 (`main` 14b7068): Google Chrome for Tes
 158.0.8127.107 (`PW_CHANNEL=chrome`), Playwright 1.66.1, axe-core 4.14.1.
 React stack: React 19.3.1, Vite 8.4.4, @vitejs/plugin-react 6.3.1, TypeScript 7.1.2.
 Astro stack: Astro 7.5.2. HTML stack: Python 3.13 `http.server`.
-Checks passed / run. 130 passed and 2 failed in total, the same on two consecutive
-runs.
+Checks passed / run on the first run: 130 passed and 2 failed, the same on two
+consecutive runs. Both failures are resolved; see Resolved defects below.
 
 | Skill | demo (repo) | HTML | React | Astro |
 | --- | --- | --- | --- | --- |
@@ -167,32 +167,24 @@ runs.
 | `ui-tabs` | 5/5 | 5/5 | 5/5 | 5/5 |
 | `ui-popover` | 6/6 | 6/6 | **5/6** | 6/6 |
 
-## Open items
+## Resolved defects
 
-Both failures pass on the repo demo and fail on the built React page, so both are skill
-defects. Per the Phase 2 brief, `skills/` is not changed here. Each fix goes in its own
-PR with a test.
+The first run found two skill defects, both in the React stack, and both with one
+cause: the skill told a typed projection to use React's `autoFocus` prop. A
+client-rendered app turns that prop into a `focus()` call at mount and never writes the
+`autofocus` attribute; the dialog and popover are closed at mount, so the call does
+nothing, and `showModal()` or the popover then finds no attribute to honour.
 
-1. **`ui-dialog`, React: initial focus lands on the header close control.** Check:
-   "dialog: initial focus lands on the safe choice, not the header close control".
-   Observed: focus lands on `button.auk-dialog-close`, and the built page has 0
-   `[autofocus]` elements. The page follows the guidance: `ui-compose` says to compose a
-   footer button "carrying `data-dialog-close` and the native `autofocus`", and the
-   skill's own `references/react-demo.tsx` writes this as React's `autoFocus` prop. A
-   client-rendered React app does not write that prop to the DOM as the `autofocus`
-   attribute; React calls `focus()` on mount instead, and the dialog is closed at mount,
-   so the call does nothing. `showModal()` then finds no `[autofocus]` and focuses the
-   first focusable descendant, the close button. That is the `baselineFailure` the
-   `ui-dialog-obvious` eval describes.
-2. **`ui-popover`, React: the initial-focus target never takes focus.** Check:
-   "popover: a popover with an initial-focus target takes focus when opened from the
-   keyboard". Observed: focus stays on the trigger (`#columns-trigger`), and the built
-   page has 0 `[autofocus]` elements. Same cause: the page uses `autoFocus` on the first
-   column checkbox, which is what `references/react-demo.tsx` does, and its comment there
-   ("autoFocus is the native attribute") is wrong for client-rendered React.
+1. **`ui-dialog`, React:** initial focus landed on the header close control instead of
+   the safe footer action.
+2. **`ui-popover`, React:** the initial-focus target never took focus; it stayed on the
+   trigger.
 
-The likely fix for both, not yet measured: have `ui-compose` (and the two React
-projections) say that a framework which turns `autofocus` into a scripted `focus()`
-call must still write the native attribute to the DOM, for example
-`setAttribute('autofocus', '')` from a ref. The fix PR should add a test that measures
-it. Astro and plain HTML write the attribute as-is and pass.
+Fixed in `ui-compose` (a native attribute the browser reads later must be written as an
+attribute, for example from a ref) and in both `references/react-demo.tsx` files, which
+now set `autofocus` from a ref. `tests/unit/react-demo-autofocus.spec.ts` rejects
+`autoFocus` in any projection demo.
+
+Re-run on 2026-12-19 after rebuilding the React pages to the fixed guidance: **132 of
+132 checks passed** across the demo, HTML, React and Astro, with the same toolchain as
+above.
