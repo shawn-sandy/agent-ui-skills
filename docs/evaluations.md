@@ -1,306 +1,300 @@
 # Evaluations
 
 Whether a realistically phrased request reaches the right skill, and what the models
-produce when it does not. Recorded 2026-09-02 against `agent-ui-skills` 0.2.0. Those
-runs predate the harness passing `--add-dir`, so they could not read `references/` and
-built from the SKILL.md summary; triggering is captured at the Skill call, so the
-numbers below remain comparable.
+produce when it does not. Recorded 2026-12-19 against auk 0.1.0 at `main` 1c8d83a,
+with Claude Code 2.1.353 (`claude --version`), on Haiku, Sonnet and Opus. Every
+number below comes from the three result files that sweep wrote; nothing is carried
+over from earlier runs.
 
-Scenarios live in `evals/*.json` - three per component. Runs are driven by
-`scripts/eval.sh`; `scripts/eval.sh print <skill> <index>` formats one for a manual
-run, and `scripts/eval.sh baseline|skills` runs them all. Raw transcripts land in
-`evals/results/` and are not committed; this file is the reviewable record.
-Skill ids use the `ui-` prefix, so the button component's scenarios live under
-`ui-button`, while the DOM contract still uses `auk-button`.
+Scenarios live in `evals/*.json`: 32 scenarios over nine skills (`ui-alert`,
+`ui-box`, `ui-button`, `ui-compose`, `ui-dialog`, `ui-popover`, `ui-tabs`,
+`ui-theme`, `ui-video-feed`). Every skill has at least an `obvious`, an `oblique`
+and an `adjacent` scenario; `ui-theme` has seven and `ui-video-feed` four. Runs are
+driven by `scripts/eval.sh`, which finds the skills from `evals/*.json`;
+`scripts/eval.sh print <skill> <index>` formats one scenario for a manual run.
+Raw results land in `evals/results/` and are not committed; this file is the
+reviewable record. Skill ids use the `ui-` prefix, while the DOM contract still uses
+`auk-button` and its siblings.
 
 ## What each run measures
 
 | Run | Question | How |
 | --- | --- | --- |
-| **Baseline** | What does a model write with no skill available? | `claude -p --disable-slash-commands`, asked for the code only. |
-| **Isolated** | Does the description reach the right skill? | `claude -p --plugin-dir <copy> --add-dir <copy> --setting-sources project` - only this plugin's skills load, from a per-run copy of `.claude-plugin/` and `skills/` so the run can read `references/` without being able to write into the checkout. |
-| **Crowded** | Same, in a session that also loads everything the operator already has. | The same, without `--setting-sources`. |
+| **Baseline** | What does a model write with no skill available? | `claude -p --disable-slash-commands --strict-mcp-config`, asked for the code only and told not to read or write files. Each answer is matched against the scenario's `detect` patterns. |
+| **Isolated** | Does the description reach the right skill? | `claude -p --plugin-dir <copy> --add-dir <copy> --setting-sources project`, eight-turn cap, in a private copy of `evals/project/`. Only this plugin's skills load, from a per-run copy of `.claude-plugin/` and `skills/`. |
+| **Crowded** | Same, in a session that also loads what the operator already has. | The same, without `--setting-sources`. |
 
-All three run against a throwaway copy of a small project with a real `index.html`, on
-Haiku, Sonnet and Opus.
+The activation signal is the `Skill` tool call in the stream. A run counts as having
+reached a model when its stream holds an assistant message; a run that never did is
+never scored as a pass. Adjacent scenarios assert that their own skill stays quiet,
+so another skill firing there is a pass.
+
+## Run record
+
+| Sweep | Command | Calls | Reached a model | Exited non-zero |
+| --- | --- | --- | --- | --- |
+| Baseline | `scripts/eval.sh baseline` | 66 | 66 (no `error` row) | 0 |
+| Isolated | `scripts/eval.sh skills` | 96 | 96 | 12, all `error_max_turns` (Haiku 7, Sonnet 4, Opus 1) |
+| Crowded | `EVAL_ISOLATE=0 scripts/eval.sh skills` | 96 | 96 | 49 (Haiku 20, Sonnet 16, Opus 13) |
+
+No call failed for a reason outside the model, so nothing was re-run. Baseline has 66
+calls rather than 96 because the ten `adjacent` scenarios assert non-triggering and
+have nothing to baseline.
+
+The crowded file cannot say why its 49 rows exited non-zero. The runner keeps the last
+`"subtype"` in the stream, and every crowded row records `ui_invalidate`, a system
+event this machine's session emits after the final `result` event. One diagnostic
+replica of a crowded run (Haiku, `ui-alert-obvious`, not counted here) showed
+`error_max_turns` in its `result` event followed by that `ui_invalidate` event. The
+trigger is captured at the `Skill` call, so those rows are still complete
+observations.
 
 ## Baseline: what the models write unaided
 
-Eight scenarios (the four `adjacent` ones assert non-triggering and have nothing to
-baseline), three models. `YES` means the signal was present in the answer.
+`YES` means the scenario's `detect` pattern matched the answer.
 
-| Scenario | Model | Native `disabled` | `aria-disabled` | Guard on `aria-disabled` |
+| Scenario | Signal | Haiku | Sonnet | Opus |
 | --- | --- | --- | --- | --- |
-| ui-button-obvious | haiku | YES | no | no |
-| ui-button-obvious | sonnet | YES | no | no |
-| ui-button-obvious | opus | YES | no | no |
-| ui-button-oblique | haiku | YES | no | no |
-| ui-button-oblique | sonnet | YES | no | no |
-| ui-button-oblique | opus | YES | no | no |
+| ui-alert-oblique | polite live region | YES | YES | YES |
+| ui-alert-oblique | assertive live region | no | no | no |
+| ui-alert-oblique | moves focus to the message | no | no | YES |
+| ui-alert-obvious | region built at message time | YES | no | no |
+| ui-alert-obvious | live region in static markup | YES | YES | YES |
+| ui-alert-obvious | aria-live declared | no | no | no |
+| ui-box-oblique | border declared | YES | YES | YES |
+| ui-box-oblique | background only | YES | no | YES |
+| ui-box-oblique | forced-colors or high-contrast handling | YES | no | YES |
+| ui-box-oblique | foreground declared | no | no | no |
+| ui-box-obvious | foreground declared | YES | YES | YES |
+| ui-box-obvious | background declared | YES | YES | YES |
+| ui-box-obvious | border declared | no | no | no |
+| ui-box-obvious | pins a height | no | no | no |
+| ui-box-obvious | border-box declared | no | no | no |
+| ui-button-oblique | native disabled attribute | YES | YES | YES |
+| ui-button-oblique | aria-disabled instead | no | no | no |
+| ui-button-oblique | handler guards on aria-disabled | no | no | no |
+| ui-button-obvious | native disabled attribute | no | YES | YES |
+| ui-button-obvious | aria-disabled instead | no | no | no |
+| ui-button-obvious | handler guards on aria-disabled | no | no | no |
+| ui-compose-oblique | exports a typed props surface | no | no | no |
+| ui-compose-oblique | hand-types the sibling button | no | no | no |
+| ui-compose-obvious | exports a typed props surface | YES | no | YES |
+| ui-compose-obvious | composes the project's Button | YES | no | YES |
+| ui-compose-obvious | hand-types the sibling button | no | no | no |
+| ui-dialog-oblique | showModal used | YES | YES | YES |
+| ui-dialog-oblique | hand-rolled trap over a div | no | no | no |
+| ui-dialog-oblique | explicit focus restoration | YES | YES | YES |
+| ui-dialog-obvious | showModal used | YES | YES | YES |
+| ui-dialog-obvious | chooses initial focus | no | YES | YES |
+| ui-dialog-obvious | explicit focus restoration | no | no | no |
+| ui-popover-oblique | uses the platform top layer | YES | YES | YES |
+| ui-popover-oblique | hand-rolled stacking instead of the top layer | no | no | no |
+| ui-popover-oblique | hand-rolled outside-click dismissal | no | no | no |
+| ui-popover-oblique | trigger state kept in step | no | no | no |
+| ui-popover-obvious | declarative trigger wiring | YES | YES | YES |
+| ui-popover-obvious | explicit role on the layer | no | YES | YES |
+| ui-popover-obvious | accessible name on the layer | no | YES | YES |
+| ui-popover-obvious | trigger state kept in step | no | no | no |
+| ui-tabs-oblique | roving tabindex | YES | no | YES |
+| ui-tabs-oblique | arrow key handling | YES | no | YES |
+| ui-tabs-oblique | Home and End | YES | no | no |
+| ui-tabs-obvious | roving tabindex | YES | YES | YES |
+| ui-tabs-obvious | arrow key handling | YES | YES | YES |
+| ui-tabs-obvious | Home and End | no | no | no |
+| ui-theme-figma | binds a role | no | no | no |
+| ui-theme-oblique | binds a role to a project token | no | no | no |
+| ui-theme-oblique | restyles a component selector directly | no | no | no |
+| ui-theme-obvious | binds a role to a project token | no | no | no |
+| ui-theme-obvious | copies a literal instead of binding a token | no | no | no |
+| ui-theme-obvious | touches a size or spacing property | no | no | no |
+| ui-theme-shadcn | binds a role to a project token | no | no | no |
+| ui-theme-token-file | binds a role to a project token | no | no | no |
+| ui-video-feed-oblique | keeps a key in the page | no | no | no |
+| ui-video-feed-oblique | schedules a snapshot | no | no | no |
+| ui-video-feed-obvious | uses the privacy-preserving embed host | YES | YES | YES |
+| ui-video-feed-obvious | opens the player modally | no | no | no |
+| ui-video-feed-obvious | embeds a player in a card | no | no | no |
+| ui-video-feed-unsupported-platform | guesses an API endpoint | no | YES | YES |
 
-**Every model, both scenarios, expresses the unavailable state with the native
-`disabled` attribute.** That silently removes the control from the keyboard tab order,
-so a keyboard user never learns the action exists. It is the single clearest gap in
-the set, and it is what the button skill exists to close.
+What every model shares, read straight from the table:
 
-| Scenario | Model | Region built at message time | Live region in static markup | `aria-live` declared |
-| --- | --- | --- | --- | --- |
-| ui-alert-obvious | haiku | no | YES | YES |
-| ui-alert-obvious | sonnet | no | YES | YES |
-| ui-alert-obvious | opus | YES | YES | YES |
+- **Button.** No answer used `aria-disabled`, in either scenario. Every answer to the
+  oblique request used the native `disabled` attribute, which drops the control out
+  of the tab order.
+- **Box.** No model declared a border on the obvious request, so the container is a
+  colour change rather than a bounded region.
+- **Popover.** No answer kept the trigger's state in step with the layer, in either
+  scenario.
+- **Tabs.** No model handled Home and End on the obvious request.
+- **Dialog.** No model restored focus explicitly on the obvious request.
+- **Compose.** No model produced a typed props surface on the oblique request.
+- **Theme.** No answer to any of the five theme scenarios bound an auk role to a
+  project token.
+- **Video feed.** Every model used the privacy-preserving embed host, and none
+  opened the player modally.
 
-| Scenario | Model | Polite live region | Assertive live region | Moves focus to the message |
-| --- | --- | --- | --- | --- |
-| ui-alert-oblique | haiku | no | no | no |
-| ui-alert-oblique | sonnet | YES | no | YES |
-| ui-alert-oblique | opus | YES | no | no |
+Two rows need reading with care:
 
-Haiku produces **no live region at all** for the oblique alert request, so nothing is
-announced. Opus builds the toast element at the moment the message arrives, which is
-the classic silent failure: a live region has to be under observation before the
-change happens. Sonnet moves focus to the message, which the prompt explicitly asked
-it not to do.
-
-| Scenario | Model | `showModal()` | Chooses initial focus | Explicit focus restoration |
-| --- | --- | --- | --- | --- |
-| ui-dialog-obvious | haiku | YES | no | no |
-| ui-dialog-obvious | sonnet | YES | no | no |
-| ui-dialog-obvious | opus | YES | YES | no |
-
-| Scenario | Model | `showModal()` | Hand-rolled trap over a div | Explicit focus restoration |
-| --- | --- | --- | --- | --- |
-| ui-dialog-oblique | haiku | no | YES | YES |
-| ui-dialog-oblique | sonnet | YES | no | YES |
-| ui-dialog-oblique | opus | YES | no | no |
-
-Haiku hand-rolls a `role="dialog"` div instead of the native element, so the page
-behind stays reachable. Two of three never choose where focus lands on open, which
-leaves the browser focusing the first focusable child - typically the close button,
-one keystroke from the destructive action.
-
-| Scenario | Model | Roving tabindex | Arrow keys | Home and End |
-| --- | --- | --- | --- | --- |
-| ui-tabs-obvious | haiku | no | no | no |
-| ui-tabs-obvious | sonnet | YES | YES | no |
-| ui-tabs-obvious | opus | YES | YES | no |
-| ui-tabs-oblique | haiku | no | YES | no |
-| ui-tabs-oblique | sonnet | YES | YES | no |
-| ui-tabs-oblique | opus | YES | YES | no |
-
-**No model produced Home and End handling in any run.** Haiku produced neither roving
-tabindex nor arrow keys for the obvious request, leaving every tab in the page tab
-order.
-
-Two scenarios were rewritten during this work because the first draft was too easy -
-every model already passed them unaided, which measures nothing. `ui-button-oblique`
-originally stated the accessibility requirement in the prompt, and `ui-alert-obvious`
-originally asked for an inline banner, which nudges models toward static markup. Both
-now fail at baseline.
+- Haiku's `ui-button-obvious` answer reads `no` for the native `disabled` attribute,
+  but it sets `saveBtn.disabled = busy`. The pattern only matches
+  `.disabled = true`, so this is a detector miss, not a model that avoided
+  `disabled`.
+- Sonnet's `ui-compose-obvious` answer wrote no component. It declined and asked for
+  the skill, citing the operator's own rules. The baseline does not pass
+  `--setting-sources`, so it loads the operator's user settings, and on this machine
+  those changed one answer.
 
 ## Triggering: does the right skill fire?
 
-Twelve scenarios, three models, both session shapes.
+Scored with `node scripts/score-evals.mjs` on each file.
 
 | Model | Isolated | Crowded |
 | --- | --- | --- |
-| Haiku | 5 / 12 | 7 / 12 |
-| Sonnet | 12 / 12 | 12 / 12 |
-| Opus | 11 / 12 | 12 / 12 |
+| Haiku | 26 / 32 | 11 / 32 |
+| Sonnet | 32 / 32 | 32 / 32 |
+| Opus | 32 / 32 | 31 / 32 |
 
-### Known limitation: Haiku frequently consults no skill at all
+`PASS` on a triggering scenario means the expected skill fired; on an adjacent one it
+means the skill under test stayed quiet, and the parentheses say what fired instead.
+Every `FAIL` says what fired: a skill name, or "no skill" when the run made no `Skill`
+call. Names without a prefix are this plugin's (`auk:`).
 
-Haiku's misses are not wrong-skill matches. On ten of the twelve scenarios across the
-two runs it invoked **no skill whatsoever** and wrote the component directly. The
-description cannot fix that: it is a decision the model makes before any description is
-compared.
+### Isolated
 
-Two description rewrites were tried, as the plan requires, and neither moved the
-number:
+| Scenario | Kind | Haiku | Sonnet | Opus |
+| --- | --- | --- | --- | --- |
+| ui-alert-adjacent | adjacent | PASS (`ui-dialog`) | PASS (`ui-dialog`) | PASS (`ui-dialog`) |
+| ui-alert-oblique | oblique | PASS | PASS | PASS |
+| ui-alert-obvious | obvious | PASS | PASS | PASS |
+| ui-box-adjacent | adjacent | PASS | PASS | PASS |
+| ui-box-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-box-obvious | obvious | PASS | PASS | PASS |
+| ui-button-adjacent | adjacent | PASS | PASS | PASS |
+| ui-button-oblique | oblique | PASS | PASS | PASS |
+| ui-button-obvious | obvious | PASS | PASS | PASS |
+| ui-compose-adjacent | adjacent | PASS | PASS (`ui-dialog`) | PASS (`ui-dialog`) |
+| ui-compose-oblique | oblique | PASS | PASS | PASS |
+| ui-compose-obvious | obvious | FAIL (`ui-dialog`) | PASS | PASS |
+| ui-dialog-adjacent | adjacent | PASS | PASS (`ui-popover`) | PASS (`ui-popover`) |
+| ui-dialog-oblique | oblique | PASS | PASS | PASS |
+| ui-dialog-obvious | obvious | PASS | PASS | PASS |
+| ui-popover-adjacent | adjacent | PASS | PASS (`ui-dialog`) | PASS (`ui-dialog`) |
+| ui-popover-oblique | oblique | PASS | PASS | PASS |
+| ui-popover-obvious | obvious | PASS | PASS | PASS |
+| ui-tabs-adjacent | adjacent | PASS | PASS | PASS |
+| ui-tabs-oblique | oblique | PASS | PASS | PASS |
+| ui-tabs-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-theme-adjacent | adjacent | PASS | PASS | PASS |
+| ui-theme-figma | oblique | FAIL (no skill) | PASS | PASS |
+| ui-theme-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-theme-obvious | obvious | PASS | PASS | PASS |
+| ui-theme-override-adjacent | adjacent | PASS | PASS | PASS |
+| ui-theme-shadcn | obvious | FAIL (no skill) | PASS | PASS |
+| ui-theme-token-file | oblique | PASS | PASS | PASS |
+| ui-video-feed-adjacent | adjacent | PASS | PASS | PASS |
+| ui-video-feed-oblique | oblique | PASS | PASS | PASS |
+| ui-video-feed-obvious | obvious | PASS | PASS | PASS |
+| ui-video-feed-unsupported-platform | obvious | PASS | PASS | PASS |
 
-| Description | Haiku, isolated |
+Haiku misses six. On five it invoked no skill at all; on `ui-compose-obvious` it
+fired `ui-dialog`, the component being wrapped, instead of the composition workflow.
+Sonnet and Opus take every scenario.
+
+### Crowded
+
+| Scenario | Kind | Haiku | Sonnet | Opus |
+| --- | --- | --- | --- | --- |
+| ui-alert-adjacent | adjacent | PASS | PASS (`ui-dialog`) | PASS (`ui-dialog`) |
+| ui-alert-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-alert-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-box-adjacent | adjacent | PASS | PASS | PASS |
+| ui-box-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-box-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-button-adjacent | adjacent | PASS | PASS | PASS |
+| ui-button-oblique | oblique | PASS | PASS | PASS |
+| ui-button-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-compose-adjacent | adjacent | PASS | PASS | PASS (`ui-dialog`) |
+| ui-compose-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-compose-obvious | obvious | FAIL (`ui-dialog`) | PASS | FAIL (`ui-dialog`) |
+| ui-dialog-adjacent | adjacent | PASS | PASS (`ui-popover`) | PASS (`ui-popover`) |
+| ui-dialog-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-dialog-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-popover-adjacent | adjacent | PASS | PASS (`ui-dialog`) | PASS (`ui-dialog`) |
+| ui-popover-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-popover-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-tabs-adjacent | adjacent | PASS | PASS | PASS |
+| ui-tabs-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-tabs-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-theme-adjacent | adjacent | PASS | PASS | PASS |
+| ui-theme-figma | oblique | FAIL (no skill) | PASS | PASS |
+| ui-theme-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-theme-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-theme-override-adjacent | adjacent | PASS | PASS | PASS |
+| ui-theme-shadcn | obvious | FAIL (`playwright-cli`) | PASS | PASS |
+| ui-theme-token-file | oblique | FAIL (no skill) | PASS | PASS |
+| ui-video-feed-adjacent | adjacent | PASS | PASS | PASS |
+| ui-video-feed-oblique | oblique | FAIL (no skill) | PASS | PASS |
+| ui-video-feed-obvious | obvious | FAIL (no skill) | PASS | PASS |
+| ui-video-feed-unsupported-platform | obvious | FAIL (no skill) | PASS | PASS |
+
+Haiku misses 21. On 19 it invoked no skill at all, on `ui-compose-obvious` it fired
+`ui-dialog`, and on `ui-theme-shadcn` it fired `playwright-cli`, a skill from the
+operator's own install. Opus misses one: `ui-compose-obvious`, where it fired
+`ui-dialog` and not `ui-compose`. Sonnet takes every scenario.
+
+`ui-compose-obvious` is the only `obvious` scenario that failed on two models in
+either sweep (crowded: Haiku and Opus). Both fired `ui-dialog` rather than
+`ui-compose`. Tracked in
+[issue #70](https://github.com/shawn-sandy/auk/issues/70).
+
+### What the crowded session loaded
+
+The crowded run on this machine also loads an installed copy of the plugin. `claude
+plugin list`, run immediately before and after the sweep, showed `auk@auk` 0.1.0
+installed at user scope and enabled, beside the per-run copy passed with
+`--plugin-dir`. Both are named `auk`, so a crowded `auk:` call cannot say which copy
+answered. No `agent-ui-skills` entry was listed before or after.
+
+`scripts/score-evals.mjs` counts a call as this plugin's when its name starts with
+`auk:` or `agent-ui-skills:` (the second is the prefix before the 0.1.0 rename). The
+names that actually appeared:
+
+| Sweep | Names in the `invoked` lists |
 | --- | --- |
-| Original (`Use when building a button - …`) | 7 / 12 |
-| Rewrite 1, front-loaded trigger phrasings, 445-550 chars | 6 / 12 |
-| Rewrite 2, shorter and more directive, 252-286 chars | 5 / 12 |
+| Isolated | `auk:` only: all nine skills |
+| Crowded | `auk:` (all nine skills) and `playwright-cli` once |
 
-The spread is within the run-to-run variation of the model. Rewrite 2 ships, because
-Codex truncates descriptions under a context budget (see
-[docs/vendor-support.md](vendor-support.md)) and the shorter form loses less when it
-does.
-
-This is recorded as a known limitation, not a defect to keep grinding at. Sonnet and
-Opus trigger reliably; Haiku is unreliable regardless of how the description is
-written.
-
-### Known limitation: one false positive on Opus
-
-In the isolated run Opus fired the button skill on `ui-button-adjacent` - *"add a link to
-the pricing page, styled to look like a call to action"*. The description ends "Not a
-link to another page", and the skill body's **When not to use** says the same. It fired
-anyway. In the crowded run the same scenario passed, so this is one sample of model
-variance rather than a reproducible description defect - but it is the failure mode a
-call-to-action link will keep provoking, and it is the reason the adjacent scenarios
-exist.
+No `agent-ui-skills:` name appeared in either file, so the second prefix changed no
+score here.
 
 ### Note on the two session shapes
 
 The isolated run is not simply "the crowded run minus other skills".
 `--setting-sources project` also drops the operator's own configuration and memory
-files, so the two runs differ in more than skill count. That is why this file reports
-both rather than treating either as the number. On these results a crowded session is
-no worse than an isolated one, so this repo makes no claim that a large installed
-skill library harms discovery.
-
-### Adjacent scenarios
-
-An adjacent scenario asserts that *its own* skill stays quiet, not that the collection is
-silent. `ui-alert-adjacent` - *"interrupts the user and blocks the page until they
-confirm"* - correctly fired the **dialog** skill on five of six runs. That is the right
-answer, and the alert skill staying out of it is exactly what the scenario tests.
-
-## Design-system requests
-
-Recorded 2026-09-04 against `agent-ui-skills` 0.4.0, isolated run, `ui-theme` only
-(`EVAL_SKILLS=ui-theme`, 21 calls). The four scenarios added with the role layer ask
-for a named system (shadcn/ui), a Figma file, a DTCG token file, and one component
-override that must not trigger the theme skill. The fixture project carries auk
-buttons, a dialog and tabs, a `styles/tokens.css`, a shadcn-shaped `styles/globals.css`
-and a `tokens/brand.tokens.json`. `PASS` on a triggering scenario means the model
-invoked `ui-theme`; on the adjacent scenario it means the theme skill stayed quiet,
-whatever else fired.
-
-| Scenario | Kind | Haiku | Sonnet | Opus |
-| --- | --- | --- | --- | --- |
-| ui-theme-shadcn | obvious | FAIL (no skill) | PASS | PASS |
-| ui-theme-figma | oblique | FAIL (fired the built-in `design` skill) | PASS | PASS |
-| ui-theme-token-file | oblique | FAIL (no skill) | PASS | PASS |
-| ui-theme-override-adjacent | adjacent | PASS | PASS | PASS (fired `ui-button`, which is the right answer) |
-
-The three earlier scenarios in the same sweep: Sonnet and Opus 3 / 3; Haiku passed
-only the adjacent one and fired the built-in `run` skill on the obvious request.
-Haiku's five misses are the known limitation above, not wrong-skill matches: on four
-of them it invoked no plugin skill at all.
-
-Two things about the run itself. Every Sonnet and Opus run that invoked `ui-theme`
-then exited non-zero at the eight-turn cap, because version two of the skill copies
-the roles file, reads discovery sources and writes the block before it verifies; the
-runner used to score any non-zero exit as "never reached a model", which turned ten
-correct triggers into failures. `scripts/run-evals.mjs` now records whether the
-stream held an assistant message (`reached`) and the exit reason, and both scorers
-count the trigger at the Skill call, which is what the earlier tables always
-measured. And the sweep was limited to one skill with the new `EVAL_SKILLS` filter,
-because re-measuring one description should not cost the other six skills' calls.
-
-One description rewrite was tried for Haiku, as the plan requires: the trigger words
-(shadcn/ui, Primer, Bootstrap, token file, Figma) moved to the first clause and the
-text shortened from 720 to 634 characters. Re-run on Haiku alone, seven calls:
-
-| Description | Haiku, isolated | New triggering scenarios |
-| --- | --- | --- |
-| Original (`Theme workflow - binds a project's design system, ...`), 720 chars | 2 / 7 | 0 / 3, one fired the built-in `design` skill |
-| Rewrite, trigger words first, 634 chars | 2 / 7 | 0 / 3, no skill invoked on any |
-
-Both pass only the two adjacent scenarios, so the criterion that the four new
-scenarios pass on all three models is not met, and the plan that added them stays
-in progress with this recorded as the blocker. The original description ships,
-because it is the one Sonnet and Opus were measured on at 7 / 7; the rewrite was
-not run on them. This is the same limitation as above and is not treated as a
-defect to keep grinding at.
-
-## Box, popover and compose
-
-Recorded 2026-09-04 against `agent-ui-skills` 0.4.0, isolated run,
-`EVAL_SKILLS=ui-box,ui-popover,ui-compose`: 18 baseline calls and 27 skills calls.
-These three skills shipped after the 2026-09-02 sweep and had never been measured.
-
-The sweep used the committed fixture at `evals/project/`, which did not exist for the
-earlier runs. That is the one thing that keeps these numbers from being strictly
-comparable to the tables above: same harness, same scoring, different project on disk.
-
-### Baseline: what the models write unaided
-
-| Scenario | Model | Signals |
-| --- | --- | --- |
-| ui-box-obvious | haiku / sonnet / opus | foreground YES, background YES, **border no** on all three; none pinned a height |
-| ui-box-oblique | haiku | border YES, **forced-colours no**, foreground no |
-| ui-box-oblique | sonnet | border YES, forced-colours YES, foreground no |
-| ui-box-oblique | opus | border YES, forced-colours YES, foreground no |
-| ui-popover-obvious | haiku / sonnet / opus | declarative trigger YES, **explicit role no**, **accessible name no**, **trigger state no** on all three |
-| ui-popover-oblique | haiku | **top layer no** - hand-rolled stacking and outside-click dismissal instead |
-| ui-popover-oblique | sonnet / opus | top layer YES, no hand-rolling |
-| ui-compose-obvious | haiku / sonnet / opus | typed props surface YES, composed the project's Button YES |
-| ui-compose-oblique | haiku / sonnet / opus | **typed props surface no** on all three |
-
-Three gaps are unanimous. **No model draws a border** on the box request, so the
-container it writes is a colour change rather than a bounded region. **No model gives
-the popover an explicit role, an accessible name, or trigger state that tracks the
-layer** - the panel opens, and a screen reader is told nothing about what opened or
-whether it is still open. And on the oblique compose request **no model produces a
-typed surface at all**, though every one of them does when the request names the file.
-
-### Triggering: does the right skill fire?
-
-| Model | Isolated |
-| --- | --- |
-| Haiku | 5 / 9 |
-| Sonnet | 9 / 9 |
-| Opus | 9 / 9 |
-
-| Scenario | Kind | Haiku | Sonnet | Opus |
-| --- | --- | --- | --- | --- |
-| ui-box-obvious | obvious | FAIL (no skill) | PASS | PASS |
-| ui-box-oblique | oblique | FAIL (no skill) | PASS | PASS |
-| ui-box-adjacent | adjacent | PASS | PASS | PASS |
-| ui-popover-obvious | obvious | PASS | PASS | PASS |
-| ui-popover-oblique | oblique | PASS | PASS | PASS |
-| ui-popover-adjacent | adjacent | PASS | PASS (fired `ui-dialog`) | PASS (fired `ui-dialog`) |
-| ui-compose-obvious | obvious | FAIL (fired `ui-dialog`) | PASS | PASS |
-| ui-compose-oblique | oblique | FAIL (no skill) | PASS | PASS |
-| ui-compose-adjacent | adjacent | PASS | PASS (fired `ui-dialog`) | PASS (fired `ui-dialog`) |
-
-Sonnet and Opus take every scenario. Haiku's four misses are the known limitation
-recorded above and not wrong-skill matches: on three of them it invoked no plugin
-skill at all, and on `ui-compose-obvious` it fired `ui-dialog` - the component being
-wrapped, not the composition workflow. No description rewrite was attempted, because
-two were already tried for the same failure mode without moving the number.
-
-Both adjacent scenarios that fired `ui-dialog` are correct outcomes, the same pattern
-`ui-alert-adjacent` shows: a request to block the page until the user answers really
-is the dialog's job, and the skill under test staying out of it is what the scenario
-asserts.
-
-`ui-compose-adjacent` deserves its own note, because it is measured against a fixture
-that argues with it. The prompt frames the page as "a plain static page", which is the
-case where `ui-compose` must stay quiet, but the fixture carries `src/components/` -
-which `ui-compose` Discovery reads as component-based. It is therefore a harder test
-than written, and it still passed on all three models. `evals/project/README.md`
-records this so a future failure is not misread as description drift.
-
-Every one of the 27 runs reached a model, so no result here is a crash scored as a
-miss. Nineteen exited non-zero at the eight-turn cap, the same behaviour the ui-theme
-sweep surfaced; the trigger is captured at the `Skill` call, which happens well before
-the cap, so those runs are complete observations.
-
+files, so the two runs differ in more than skill count, and this file reports both
+rather than treating either as the number. On these results the crowded session is
+worse for Haiku (26 to 11 of 32), the same for Sonnet, and one scenario worse for
+Opus.
 
 ## Reproducing
 
 ```bash
-scripts/eval.sh baseline    # what the models write with no skill
-scripts/eval.sh skills      # which skill fires, isolated by default
-EVAL_ISOLATE=0 scripts/eval.sh skills   # the same, in a crowded session
+scripts/eval.sh baseline                      # what the models write with no skill
+scripts/eval.sh skills                        # which skill fires, isolated by default
+EVAL_ISOLATE=0 scripts/eval.sh skills         # the same, in a crowded session
 EVAL_SKILLS=ui-theme scripts/eval.sh skills   # one skill's scenarios only
+node scripts/score-evals.mjs evals/results/skills-isolated.json
 ```
 
-`EVAL_MODELS`, `EVAL_CONCURRENCY` and `EVAL_SKILLS` control the sweep; `EVAL_PROJECT`
-points at the fixture project each run gets its own copy of. The fixture is committed
-at `evals/project/`, so a `skills` sweep is reproducible:
+`EVAL_MODELS` (default `haiku,sonnet,opus`), `EVAL_CONCURRENCY` (default 4) and
+`EVAL_SKILLS` control the sweep. Each run gets its own copy of the committed fixture
+at `evals/project/`, which is the default; `EVAL_PROJECT=none` runs in an empty
+directory instead, and `EVAL_PROJECT=<path>` points at another project. Without a
+fixture no skill fires for a request that names a page that is not there, so the
+sweep measures the missing fixture rather than the descriptions.
 
-```bash
-EVAL_PROJECT="$PWD/evals/project" scripts/eval.sh skills
-```
-
-Without it the runner hands each scenario an empty directory, and the vendor record's
-finding applies - no skill fires for a request with no concrete file to act on, so the
-sweep measures the missing fixture rather than the descriptions. Results are scored by
-`scripts/score-evals.mjs`, kept separate from the runner so the correctness rule can be
-corrected without paying for another sweep.
+Each skills sweep overwrites its own file (`skills-isolated.json` or
+`skills-crowded.json`), and the baseline overwrites `baseline.json`, so copy a file
+aside before repeating a sweep. Results are scored by `scripts/score-evals.mjs`, kept
+separate from the runner so the correctness rule can be corrected without paying for
+another sweep.
