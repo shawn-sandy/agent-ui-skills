@@ -74,7 +74,8 @@ behaviour checks in plain HTML, React and Astro.
 
 ### Matching your brand
 
-Run `ui-theme` first, or ask for it once components exist. It binds your design tokens
+Build at least one auk component first, then run `ui-theme`: with no auk component in
+the project it stops and writes nothing. It binds your design tokens
 (or Figma variables) to 23 semantic roles, so every component picks up your colours,
 radius and font without editing each one. See [theming.md](theming.md) for the four
 ways to restyle a component and [properties.md](properties.md) for every `--auk-*`
