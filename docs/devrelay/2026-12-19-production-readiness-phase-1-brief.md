@@ -1,6 +1,6 @@
 # Implementation brief: production readiness, Phase 1 (release hardening)
 
-Status: awaiting approval. Source: the production readiness plan
+Status: approved 2026-12-19 with both defaults. Source: the production readiness plan
 (https://claude.ai/artifact/H4fGi9E2osi1UBphm1rDAV), Phase 1, due Jan 4–15, 2027, for the
 1.0.0 release on Feb 8, 2027. Phase 2 (fresh evals and vendor runs) and Phase 3
 (context-cost work) get their own briefs.
@@ -47,7 +47,8 @@ tagging any release, eval reruns, vendor runs, splitting the ui-theme reference.
 **Delivery:** One pull request per part (contract and docs, release tooling, CI), each
 with check results. No tag or release is published. Merges wait for Shawn.
 
-**Approval:** Approve this brief for implementation, or request changes?
+**Approval:** Approved by Shawn on 2026-12-19 with both defaults: the CI lockfile
+lives at `ci/package-lock.json`, and all nine skills are frozen as stable in 1.0.
 
 ## Start prompt
 

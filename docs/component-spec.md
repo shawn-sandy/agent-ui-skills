@@ -422,3 +422,35 @@ to live - and `tests/e2e/` may still measure what it emits. `ui-theme` is the fi
 workflow skill, and `tests/e2e/ui-theme.spec.ts` is its measurement.
 `tests/fixtures/workflow-skill/` is the deliberately broken workflow skill that
 `check.sh --prove` runs to show the partition can still fail.
+
+## 10. Stability contract
+
+From 1.0.0, auk follows semantic versioning, and the public surface below is frozen.
+Releases before 1.0.0 (0.x) make no such promise: any of it may still change in a minor
+release, and the changelog says when it does. All nine skills ship as stable in 1.0;
+none is marked experimental.
+
+### What 1.0 freezes
+
+| Surface | Example |
+| --- | --- |
+| Skill names, `ui-<component-slug>` | `ui-button`, `ui-theme`, `ui-video-feed` |
+| Root class names, `auk-<component-slug>` | `auk-button` |
+| `data-*` attributes and their values, including `data-variant` and `data-slot` | `data-variant="destructive"` |
+| `data-part` names | `data-part="tablist"` |
+| `init*` function names and signatures, options parameter and teardown return included | `initTabs(root, { wrap: false })` |
+| `--auk-*` custom properties, including the 23 `--auk-role-*` properties | `--auk-button-bg`, `--auk-role-primary` |
+| Every requirement in a component's contract table | the WCAG row of `ui-dialog` |
+
+### What counts as a breaking change
+
+- **Major** - removing or renaming anything in the table above, changing an `init*`
+  signature or what it returns, or changing a requirement in a contract table so that
+  code built from the old reference no longer meets it.
+- **Minor** - a new skill, a new optional `data-*` attribute, variant, part or init
+  option, or a new `--auk-*` property with a fallback, so that code built from the
+  previous reference keeps working unchanged. A changed shipped default, such as a
+  property's fallback value, is also minor, because a project that binds its own value
+  keeps it; every changed default is listed in CHANGELOG.md.
+- **Patch** - bug fixes that bring a reference back in line with its own contract,
+  prose, test, demo and documentation changes.
