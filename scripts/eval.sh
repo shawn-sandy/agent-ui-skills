@@ -6,14 +6,19 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-  cat <<'USAGE'
+  # The skill list comes from evals/*.json, the same discovery every sweep uses, so a
+  # new skill's evals file shows up here and in the sweeps without an edit.
+  local skills
+  skills="$(node scripts/run-evals.mjs list | tr '\n' ' ')"
+  cat <<USAGE
 usage:
   scripts/eval.sh print <skill> [index]   print one scenario ready to paste into an agent
   scripts/eval.sh baseline                run every scenario with all skills disabled
   scripts/eval.sh skills                  run every scenario with this repo loaded as a plugin
 
-skills: ui-alert ui-box ui-button ui-dialog ui-popover ui-tabs ui-theme
+skills: ${skills% }
 env: EVAL_MODELS=haiku,sonnet,opus  EVAL_CONCURRENCY=4  EVAL_SKILLS=ui-theme (limit a sweep)
+     EVAL_PROJECT=evals/project (default fixture; 'none' for an empty directory)
 USAGE
 }
 

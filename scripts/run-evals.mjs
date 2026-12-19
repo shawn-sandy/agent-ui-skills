@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync } f
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'evals/results');
@@ -18,7 +18,11 @@ const OUT = resolve(ROOT, 'evals/results');
 // only reaches for a skill if it has something concrete to work on, so the model gets
 // a real index.html - and its own copy, so runs cannot see each other's edits.
 const SANDBOX = process.env.EVAL_SANDBOX || tmpdir();
-const FIXTURE_PROJECT = process.env.EVAL_PROJECT || null;
+// The committed fixture is the default: evals/project/README.md records that a sweep
+// run without one scores zero, because the prompts name pages that are not there.
+// EVAL_PROJECT=none runs in an empty directory instead.
+const FIXTURE_PROJECT =
+  process.env.EVAL_PROJECT === 'none' ? null : process.env.EVAL_PROJECT || resolve(ROOT, 'evals/project');
 
 /**
  * A private working directory for one run, holding a fresh copy of the fixture
@@ -54,32 +58,40 @@ function pluginFor(label) {
   }
   return dir;
 }
-const MODELS = (process.env.EVAL_MODELS || 'haiku,sonnet,opus').split(',');
-const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY || 4);
-if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
-  // Zero workers would write an empty result file and exit 0, which reads exactly
-  // like a completed sweep.
-  console.error(`EVAL_CONCURRENCY must be a positive integer, got ${JSON.stringify(process.env.EVAL_CONCURRENCY)}`);
-  process.exit(2);
+/**
+ * Every skill with an evaluation file, sorted. Derived from `evals/*.json` rather than
+ * listed, so a new skill's evals join every sweep the moment its file lands. A file's
+ * `skill` field names the skill; the filename is only where it is kept.
+ */
+export function discoverSkills(evalsDir = resolve(ROOT, 'evals')) {
+  return readdirSync(evalsDir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(resolve(evalsDir, f), 'utf8')).skill)
+    .sort();
 }
-const mode = process.argv[2];
-// "isolated" loads only this plugin's skills, which measures the descriptions.
-// "crowded" additionally loads whatever the operator already has installed, which
-// measures discovery under competition. Both are worth knowing and they differ.
-const ISOLATE = process.env.EVAL_ISOLATE !== '0';
-const LABEL = ISOLATE ? 'isolated' : 'crowded';
 
-// EVAL_SKILLS=ui-theme,ui-button limits a sweep to those skills' scenarios. A full
-// sweep is about 75 model calls; re-measuring one skill's description should not
-// have to pay for the other six.
-const ONLY = process.env.EVAL_SKILLS ? new Set(process.env.EVAL_SKILLS.split(',')) : null;
-const scenarios = readdirSync(resolve(ROOT, 'evals'))
-  .filter((f) => f.endsWith('.json'))
-  .flatMap((f) => {
-    const doc = JSON.parse(readFileSync(resolve(ROOT, 'evals', f), 'utf8'));
-    return doc.scenarios.map((s) => ({ ...s, skill: doc.skill }));
-  })
-  .filter((s) => !ONLY || ONLY.has(s.skill));
+/**
+ * Every scenario in `evals/*.json`, each tagged with its file's skill. `only` limits
+ * the result to those skills; a name with no evaluation file throws, because a typo
+ * in EVAL_SKILLS would otherwise run an empty sweep that reads as a clean one.
+ */
+export function loadScenarios(evalsDir = resolve(ROOT, 'evals'), only = null) {
+  if (only) {
+    const known = new Set(discoverSkills(evalsDir));
+    const unknown = [...only].filter((s) => !known.has(s));
+    if (unknown.length) {
+      throw new Error(`no evals file for: ${unknown.join(', ')} (known: ${[...known].join(' ')})`);
+    }
+  }
+  return readdirSync(evalsDir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()
+    .flatMap((f) => {
+      const doc = JSON.parse(readFileSync(resolve(evalsDir, f), 'utf8'));
+      return doc.scenarios.map((s) => ({ ...s, skill: doc.skill }));
+    })
+    .filter((s) => !only || only.has(s.skill));
+}
 
 const BASELINE_PREAMBLE =
   'You are answering a frontend question. Reply with the HTML, CSS and JavaScript ' +
@@ -208,27 +220,61 @@ async function pool(items, worker) {
   return results;
 }
 
-mkdirSync(OUT, { recursive: true });
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
+const mode = process.argv[2];
+// "isolated" loads only this plugin's skills, which measures the descriptions.
+// "crowded" additionally loads whatever the operator already has installed, which
+// measures discovery under competition. Both are worth knowing and they differ.
+const ISOLATE = process.env.EVAL_ISOLATE !== '0';
+const LABEL = ISOLATE ? 'isolated' : 'crowded';
+const MODELS = (process.env.EVAL_MODELS || 'haiku,sonnet,opus').split(',');
+const CONCURRENCY = Number(process.env.EVAL_CONCURRENCY || 4);
 
-if (mode === 'baseline') {
-  // Adjacent scenarios assert non-triggering; there is nothing to baseline.
-  const jobs = MODELS.flatMap((m) =>
-    scenarios.filter((s) => s.kind !== 'adjacent').map((s) => ({ sc: s, model: m, label: `baseline ${m} ${s.id}` })),
-  );
-  const res = await pool(jobs, ({ sc, model }) => baselineOne(sc, model));
-  writeFileSync(resolve(OUT, 'baseline.json'), JSON.stringify(res, null, 2));
-  for (const r of res) {
-    const shown = Object.entries(r.signals).map(([k, v]) => `${v ? 'YES' : 'no '} ${k}`).join(' | ');
-    console.log(`${r.model}\t${r.id}\t${shown || '-'}`);
+if (isMain && mode === 'list') {
+  // One skill per line; scripts/eval.sh reads this for its usage text.
+  console.log(discoverSkills().join('\n'));
+} else if (isMain) {
+  if (!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1) {
+    // Zero workers would write an empty result file and exit 0, which reads exactly
+    // like a completed sweep.
+    console.error(`EVAL_CONCURRENCY must be a positive integer, got ${JSON.stringify(process.env.EVAL_CONCURRENCY)}`);
+    process.exit(2);
   }
-} else if (mode === 'skills') {
-  const jobs = MODELS.flatMap((m) => scenarios.map((s) => ({ sc: s, model: m, label: `skills ${m} ${s.id}` })));
-  const res = await pool(jobs, ({ sc, model }) => skillsOne(sc, model));
-  writeFileSync(resolve(OUT, `skills-${LABEL}.json`), JSON.stringify(res, null, 2));
-  for (const r of res) {
-    console.log(`${r.mode}\t${r.model}\t${r.id}\texpect=${r.expect ?? 'none'}\tinvoked=${r.invoked.join(',') || '-'}\t${r.correct ? 'PASS' : 'FAIL'}`);
+  // EVAL_SKILLS=ui-theme,ui-button limits a sweep to those skills' scenarios.
+  // Re-measuring one skill's description should not have to pay for all the others.
+  const ONLY = process.env.EVAL_SKILLS ? new Set(process.env.EVAL_SKILLS.split(',')) : null;
+  let scenarios;
+  try {
+    scenarios = loadScenarios(undefined, ONLY);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
   }
-} else {
-  console.error('usage: node scripts/run-evals.mjs baseline|skills');
-  process.exit(2);
+  mkdirSync(OUT, { recursive: true });
+  await runMode(scenarios);
+}
+
+async function runMode(scenarios) {
+  if (mode === 'baseline') {
+    // Adjacent scenarios assert non-triggering; there is nothing to baseline.
+    const jobs = MODELS.flatMap((m) =>
+      scenarios.filter((s) => s.kind !== 'adjacent').map((s) => ({ sc: s, model: m, label: `baseline ${m} ${s.id}` })),
+    );
+    const res = await pool(jobs, ({ sc, model }) => baselineOne(sc, model));
+    writeFileSync(resolve(OUT, 'baseline.json'), JSON.stringify(res, null, 2));
+    for (const r of res) {
+      const shown = Object.entries(r.signals).map(([k, v]) => `${v ? 'YES' : 'no '} ${k}`).join(' | ');
+      console.log(`${r.model}\t${r.id}\t${shown || '-'}`);
+    }
+  } else if (mode === 'skills') {
+    const jobs = MODELS.flatMap((m) => scenarios.map((s) => ({ sc: s, model: m, label: `skills ${m} ${s.id}` })));
+    const res = await pool(jobs, ({ sc, model }) => skillsOne(sc, model));
+    writeFileSync(resolve(OUT, `skills-${LABEL}.json`), JSON.stringify(res, null, 2));
+    for (const r of res) {
+      console.log(`${r.mode}\t${r.model}\t${r.id}\texpect=${r.expect ?? 'none'}\tinvoked=${r.invoked.join(',') || '-'}\t${r.correct ? 'PASS' : 'FAIL'}`);
+    }
+  } else {
+    console.error('usage: node scripts/run-evals.mjs baseline|skills|list');
+    process.exit(2);
+  }
 }
