@@ -124,8 +124,10 @@ the shape docs/sandbox.md shows, naming the hooks each page chose. Then run
 `bash scripts/sandbox.sh all` and report the skill x stack results.
 ```
 
-The pages measured below were built this way, in one session, from the skills at
-auk 0.1.0 (`main` 1c8d83a).
+The pages measured below were built from this prompt, in one session, from the skill
+files at auk 0.1.0 (`main` 1c8d83a). That session read the skills from the checkout,
+not from an installed plugin, and skipped the skills' "compare with the demo" step,
+because the prompt forbids opening a demo.
 
 ## Running it
 
