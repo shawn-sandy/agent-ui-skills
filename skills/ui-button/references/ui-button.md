@@ -105,7 +105,6 @@ on an ancestor for one region, or on the element itself for one instance.
     background-color: var(--auk-button-disabled-bg, #6b7280);
     border-color: var(--auk-button-disabled-border-color, transparent);
     cursor: not-allowed;
-    pointer-events: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -120,10 +119,21 @@ on an ancestor for one region, or on the element itself for one instance.
 
 No JavaScript.
 
-The one thing a consumer must do is guard the handler. `pointer-events: none` stops a
-mouse click on an unavailable button, but nothing in CSS stops Enter or Space, so the
-handler itself has to return early: `if (el.getAttribute('aria-disabled') === 'true') return;`.
-That guard is the price of keeping the control in the tab order, and it is the reason
+The one thing a consumer must do is guard the handler. Nothing in CSS stops a click,
+Enter or Space on an unavailable button, and the button keeps pointer events on purpose
+so its `not-allowed` cursor and any `title` tooltip still show. The click handler
+cancels the default action, then returns:
+`if (el.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }`.
+A bare `return` is not enough: it skips the handler's own work but leaves the default
+action, so an unavailable `type="submit"` button still submits its form.
+
+A form with an unavailable submit button also cancels in its `submit` listener, which
+covers a submission that never ran the button's click handler:
+`form.addEventListener('submit', (event) => { if (event.submitter?.getAttribute('aria-disabled') === 'true') event.preventDefault(); });`.
+Enter in a text field submits implicitly, and that submission reports the form's
+default button as `event.submitter`, so the same check blocks it.
+
+These guards are the price of keeping the control in the tab order, and the reason
 this component prefers `aria-disabled` over the native attribute.
 
 ## Accessibility
@@ -133,8 +143,9 @@ this component prefers `aria-disabled` over the native attribute.
 | Key | Result |
 | --- | --- |
 | `Tab` | Moves focus to the button, including when it is unavailable. |
-| `Enter` | Activates. Blocked by the handler guard when `aria-disabled="true"`. |
+| `Enter` | Activates. Blocked by the handler guard when `aria-disabled="true"`, which cancels the default action so a submit button does not submit. |
 | `Space` | Activates. Blocked by the same guard. |
+| `Enter` in a text field | Submits the form through its default button. Blocked by the form's `submit` guard when that button has `aria-disabled="true"`. |
 
 **ARIA**
 
@@ -171,8 +182,10 @@ ring is drawn for the unavailable state too, since that state is still focusable
 ## Demo
 
 `./demo.html` opens from disk with no server and no build step. It renders all three
-variants, the unavailable state and an icon-only button, and wires a counting handler
-that includes the `aria-disabled` guard.
+variants, the unavailable state, an unavailable submit button in a form and an
+icon-only button. It wires a counting handler and a form `submit` listener that both
+carry the `aria-disabled` guard.
 
-Look for: Tab reaching the unavailable button, Enter on it changing nothing, and the
-focus ring being clearly visible on every variant.
+Look for: Tab reaching the unavailable button, Enter on it changing nothing, Enter in
+the email field not submitting, the `not-allowed` cursor on hover, and the focus ring
+being clearly visible on every variant.

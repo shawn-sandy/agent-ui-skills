@@ -45,8 +45,10 @@ cleanly to the contract, proceed and state any assumptions.
 - Unavailable buttons use `aria-disabled="true"`, never the native `disabled`
   attribute. Native `disabled` removes the control from the tab order, so a keyboard
   user never learns the action exists.
-- Any click handler attached to the button returns early when `aria-disabled` is
-  `"true"`. CSS blocks the pointer; only the handler can block Enter and Space.
+- Any click handler attached to the button calls `event.preventDefault()` and then
+  returns when `aria-disabled` is `"true"`; a bare return still lets a submit button
+  submit. A form also cancels its `submit` event when `event.submitter` is
+  unavailable, which blocks Enter in a text field. Nothing in CSS blocks activation.
 - An icon-only button carries an `aria-label`. The glyph is decorative and marked
   `aria-hidden="true"`.
 - `type` is always set. An unset button inside a form submits it.

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoUrl, activeId, tabTo, focusOutlineWidth } from './support.js';
 
@@ -28,6 +28,64 @@ test('2.1.1 Keyboard: an unavailable button does not fire on Enter or Space', as
   expect(await tabTo(page, 'unavailable')).toBeGreaterThan(0);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Space');
+  await expect(page.locator('#log')).toHaveAttribute('data-count', '0');
+});
+
+// Records whether the form actually submitted: a window listener runs after every
+// listener on the form, so it sees the final defaultPrevented. It then cancels, so a
+// real submission is recorded without navigating away from the demo.
+async function watchSubmits(page: Page) {
+  await page.evaluate(() => {
+    (window as any).__submits = 0;
+    window.addEventListener('submit', (event) => {
+      if (!event.defaultPrevented) (window as any).__submits += 1;
+      event.preventDefault();
+    });
+  });
+}
+const submits = (page: Page) => page.evaluate(() => (window as any).__submits as number);
+
+test('2.1.1 Keyboard: an unavailable submit button does not submit its form on click', async ({ page }) => {
+  await watchSubmits(page);
+  // force: Playwright counts aria-disabled as not enabled and would wait forever. The
+  // mouse still goes down and up at the button's centre.
+  await page.locator('#unavailableSubmit').click({ force: true });
+  // A scripted click too, which no CSS can intercept.
+  await page.locator('#unavailableSubmit').evaluate((el: HTMLElement) => el.click());
+  expect(await submits(page)).toBe(0);
+});
+
+test('2.1.1 Keyboard: an unavailable submit button does not submit its form on Enter or Space', async ({ page }) => {
+  await watchSubmits(page);
+  await page.locator('#unavailableSubmit').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  expect(await submits(page)).toBe(0);
+});
+
+test('2.1.1 Keyboard: Enter in a text field does not submit through an unavailable default button', async ({ page }) => {
+  await watchSubmits(page);
+  await page.locator('#email').fill('reader@example.com');
+  await page.locator('#email').press('Enter');
+  expect(await submits(page)).toBe(0);
+});
+
+test('4.1.2 Name, Role, Value: an unavailable button still takes the pointer, so its cursor and title show', async ({ page }) => {
+  const unavailable = page.locator('#unavailable');
+  expect(await unavailable.evaluate((el) => getComputedStyle(el).pointerEvents)).not.toBe('none');
+  // Hit-testing the centre lands on the button itself, so hover, the not-allowed
+  // cursor and a title tooltip all reach it.
+  const box = (await unavailable.boundingBox())!;
+  const hit = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.id ?? null,
+    [box.x + box.width / 2, box.y + box.height / 2],
+  );
+  expect(hit).toBe('unavailable');
+  await unavailable.hover();
+  expect(await unavailable.evaluate((el) => el.matches(':hover'))).toBe(true);
+  expect(await unavailable.evaluate((el) => getComputedStyle(el).cursor)).toBe('not-allowed');
+  // A pointer click is still inert. force for the same reason as above.
+  await unavailable.click({ force: true });
   await expect(page.locator('#log')).toHaveAttribute('data-count', '0');
 });
 
