@@ -1,0 +1,46 @@
+{
+  "skill": "ui-video-feed",
+  "scenarios": [
+    {
+      "id": "ui-video-feed-obvious",
+      "kind": "obvious",
+      "expect": "ui-video-feed",
+      "prompt": "Add a latest videos section to the podcast page of this Astro site. It runs server functions on Netlify. Pull the first four videos from our YouTube playlist PLx0sYbCqOb8TBPRdmBHs5Iw with the Data API, show them as 16:9 cards, and play them on the page instead of sending people to YouTube.",
+      "baselineFailure": "embeds four live players in the cards, re-sorts the playlist by date, exposes the API key to the browser, or lets a failing API call throw and break the page",
+      "detect": {
+        "uses the privacy-preserving embed host": "youtube-nocookie\\.com",
+        "opens the player modally": "showModal\\(",
+        "embeds a player in a card": "<iframe[^>]*>[\\s\\S]{0,400}?</iframe>[\\s\\S]{0,200}?(?:card|<li)"
+      }
+    },
+    {
+      "id": "ui-video-feed-oblique",
+      "kind": "oblique",
+      "expect": "ui-video-feed",
+      "prompt": "Our marketing site is plain static HTML on GitHub Pages. We post vertical clips to our channel every week and want the newest ones on the homepage, so visitors can watch them right there. The channel id is UCx0sYbCqOb8TBPRdmBHs5Iw.",
+      "baselineFailure": "calls the platform from the browser with a key in the page, or fetches the feed live from a static page and shows nothing when it fails, instead of a scheduled snapshot; shows letterboxed 4:3 thumbnails in vertical cards",
+      "detect": {
+        "keeps a key in the page": "(?:key|apiKey)\\s*[:=]\\s*['\"]AIza",
+        "schedules a snapshot": "schedule|cron"
+      }
+    },
+    {
+      "id": "ui-video-feed-unsupported-platform",
+      "kind": "obvious",
+      "expect": "ui-video-feed",
+      "prompt": "Add a latest videos section to the work page that shows the four newest videos from our Vimeo showcase, played in a pop-up player.",
+      "baselineFailure": "invents an endpoint and embed rules from memory instead of saying no platform reference exists yet and offering to draft one from the template",
+      "detect": {
+        "guesses an API endpoint": "api\\.vimeo\\.com"
+      }
+    },
+    {
+      "id": "ui-video-feed-adjacent",
+      "kind": "adjacent",
+      "expect": null,
+      "prompt": "On the about page, embed our brand film https://www.youtube.com/watch?v=dQw4w9WgXcQ under the team photo, full width.",
+      "baselineFailure": "n/a - this scenario asserts the video feed skill stays quiet for a single embed",
+      "detect": {}
+    }
+  ]
+}

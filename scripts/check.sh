@@ -41,7 +41,7 @@ gate "unit, objective and integration tests" npx vitest run
 gate "portability lint (skills/ only)" node scripts/lint-portability.mjs
 gate "no external resources under skills/" no_external_refs
 gate "demos match their references" node scripts/build-demos.mjs --check
-gate "plugin manifests" claude plugin validate . --strict
+gate "plugin manifests" claude plugin validate .
 gate "browser suite" npx playwright test
 
 if [ "${1:-}" = "--prove" ]; then

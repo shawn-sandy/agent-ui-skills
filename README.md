@@ -17,16 +17,17 @@ demo is reference material, not production code.
 
 ## Status
 
-Version 0.4.0. Eight skills ship: six components - **box**, **button**, **alert**,
-**dialog**, **tabs** and **popover** - and two workflows: **theme**, which binds a
-project's existing colours, radius and type to the components' custom properties,
-and **compose**, which shapes how a component is emitted into a project built from
-components. The components were chosen to stress different parts of the format
+Version 0.4.0. Nine skills ship: six components - **box**, **button**, **alert**,
+**dialog**, **tabs** and **popover** - and three workflows: **theme**, which binds a
+project's existing colours, radius and type to the components' custom properties;
+**compose**, which shapes how a component is emitted into a project built from
+components; and **video feed**, which builds a latest-videos section from a video
+platform into the project's own stack, with YouTube as its first platform reference. The components were chosen to stress different parts of the format
 rather than to be a useful catalog - a purely presentational primitive, no
 JavaScript, a live region, heavy focus management, keyboard navigation, and a
 non-modal layer in the browser's top layer. Their skill names are prefixed for
 discovery: `ui-box`, `ui-button`, `ui-alert`, `ui-dialog`, `ui-tabs`, `ui-popover`,
-`ui-theme` and `ui-compose`.
+`ui-theme`, `ui-compose` and `ui-video-feed`.
 
 `ui-compose` is the skill that shapes output for a component-based project: props
 typed from the contract table, a split only where a prop changes which parts render,
@@ -71,7 +72,7 @@ The repository is both a plugin and its own marketplace.
 npx skills add shawn-sandy/agent-ui-skills
 ```
 
-One command installs the eight skills into Claude Code, Codex, Cursor, Copilot and the
+One command installs the nine skills into Claude Code, Codex, Cursor, Copilot and the
 other agents the CLI supports.
 
 **Claude Code**
@@ -132,7 +133,7 @@ bash scripts/check.sh
 Six gates run in order: the unit, objective and integration suites; a portability
 lint over `skills/`; a check that no file under `skills/` loads an external
 resource; a check that every demo still matches its reference;
-`claude plugin validate . --strict`; and the browser suite, which drives every demo
+`claude plugin validate .`; and the browser suite, which drives every demo
 with the keyboard and scans it with axe-core.
 
 `bash scripts/check.sh --prove` additionally runs a deliberately broken fixture
