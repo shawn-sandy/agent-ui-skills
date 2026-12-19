@@ -244,7 +244,8 @@ operator's own install. Opus misses one: `ui-compose-obvious`, where it fired
 
 `ui-compose-obvious` is the only `obvious` scenario that failed on two models in
 either sweep (crowded: Haiku and Opus). Both fired `ui-dialog` rather than
-`ui-compose`.
+`ui-compose`. Tracked in
+[issue #70](https://github.com/shawn-sandy/auk/issues/70).
 
 ### What the crowded session loaded
 
