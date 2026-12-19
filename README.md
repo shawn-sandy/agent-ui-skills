@@ -70,7 +70,8 @@ build or, vendor-specific, a Figma or Penpot import. Procedure: [docs/theming.md
 
 ## Install
 
-The repository is both a plugin and its own marketplace.
+The repository is both a plugin and its own marketplace. Once installed, see
+[docs/usage.md](docs/usage.md) for how to ask for components and what each skill does.
 
 **Skills CLI**
 
@@ -174,6 +175,12 @@ demo that drifts from its reference fails the build.
 
 ## Documentation
 
+- [docs/usage.md](docs/usage.md) - how to use the skills in a project: asking for a
+  component, what each skill is for, and the common workflows.
+- [docs/development.md](docs/development.md) - the tools and versions needed to work on
+  auk, and how to release.
+- [docs/sandbox.md](docs/sandbox.md) - setting up and running the cross-framework
+  sandbox that checks the skills in plain HTML, React and Astro.
 - [docs/component-spec.md](docs/component-spec.md) - the authoring contract for
   `SKILL.md` and the reference.
 - [docs/evaluations.md](docs/evaluations.md) - whether a realistic request actually
@@ -203,7 +210,8 @@ short version:
    `skills/` must follow, and [docs/component-spec.md](docs/component-spec.md) for
    the authoring contract. Its stability section says what counts as a breaking
    change.
-2. Set up and run the gate:
+2. Install the tools in [docs/development.md](docs/development.md), then set up and
+   run the gate:
 
    ```
    npm install && npx playwright install chromium

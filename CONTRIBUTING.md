@@ -1,6 +1,7 @@
 # Contributing
 
-Thanks for helping. Before you change anything, read:
+Thanks for helping. Set up the tools listed in
+[docs/development.md](docs/development.md), then, before you change anything, read:
 
 - [CLAUDE.md](CLAUDE.md) - commands, the portability and writing rules for `skills/`,
   and what is generated rather than hand-edited.
