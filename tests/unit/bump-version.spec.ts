@@ -30,7 +30,11 @@ afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 describe('bumpVersion', () => {
   it('changes only the version line in each of the three manifests', () => {
     const before = snapshot();
-    const result = bumpVersion('0.1.1', tmp);
+    // A target that never equals the version the real manifests hold, so this keeps
+    // passing after any release bump.
+    const current = JSON.parse(before[MANIFESTS[0]]).version;
+    const target = current === '98.76.54' ? '98.76.55' : '98.76.54';
+    const result = bumpVersion(target, tmp);
     expect(result.map((r: { file: string }) => r.file)).toEqual(MANIFESTS);
     for (const f of MANIFESTS) {
       const a = before[f].split('\n');
@@ -38,10 +42,10 @@ describe('bumpVersion', () => {
       expect(b.length).toBe(a.length);
       const diff = a.map((line: string, i: number) => [line, b[i]]).filter(([x, y]: string[]) => x !== y);
       expect(diff).toHaveLength(1);
-      expect(diff[0][1]).toMatch(/^\s*"version": "0\.1\.1",?$/);
-      expect(diff[0][1].replace('0.1.1', JSON.parse(before[f]).version)).toBe(diff[0][0]);
+      expect(diff[0][1]).toMatch(new RegExp(`^\\s*"version": "${target.replaceAll('.', '\\.')}",?$`));
+      expect(diff[0][1].replace(target, JSON.parse(before[f]).version)).toBe(diff[0][0]);
       expect(read(f).endsWith('\n')).toBe(before[f].endsWith('\n'));
-      expect(JSON.parse(read(f)).version).toBe('0.1.1');
+      expect(JSON.parse(read(f)).version).toBe(target);
     }
   });
 
