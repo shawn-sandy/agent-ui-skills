@@ -170,7 +170,7 @@ async function skillsOne(sc, model) {
   ], 420000, cwd);
   const error = isError(out);
   const invoked = skillsInvoked(out);
-  const ours = invoked.filter((n) => n.startsWith('agent-ui-skills'));
+  const ours = invoked.filter((n) => n.startsWith('auk:'));
   const fired = ours.some((n) => n.endsWith(':' + sc.skill));
   // The model ran when the stream holds at least one assistant message. A non-zero
   // exit after that - the turn cap, a tool the sandbox refused - is still a complete

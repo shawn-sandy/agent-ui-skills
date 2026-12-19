@@ -15,7 +15,8 @@ const score = (r) => {
   // stream held an assistant message; a row from before that field was recorded falls
   // back to the exit status.
   if (!(r.reached ?? !r.error)) return false;
-  const ours = r.invoked.filter((n) => n.startsWith('agent-ui-skills'));
+  // Rows recorded before the 0.1.0 rename carry the old plugin prefix.
+  const ours = r.invoked.filter((n) => n.startsWith('auk:') || n.startsWith('agent-ui-skills:'));
   const fired = ours.some((n) => n.endsWith(':' + r.skill));
   return r.expect === null ? !fired : fired;
 };
