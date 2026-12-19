@@ -38,7 +38,7 @@ There is no lint, format, or typecheck script and no ESLint/Prettier/Biome confi
 Do not add one. "Lint" here means `node scripts/lint-portability.mjs`, run from
 `check.sh`.
 
-Gate 5 shells out to `claude plugin validate . --strict`, so the `claude` CLI must be on
+Gate 5 shells out to `claude plugin validate .`, so the `claude` CLI must be on
 PATH for `npm run check` to pass. `--prove` re-runs gates 1-4 against the broken
 fixtures; gates 5 and 6 have no failure proof, so a silently weakened Playwright suite
 or manifest check would not be caught by it.

@@ -360,7 +360,7 @@ Six gates, in order. Any failure stops the run.
    disk, so without this the automated gate is looser than the manual one.
 4. **Demos match their references** — `scripts/build-demos.mjs --check`. The
    component's code exists twice, and this is what keeps the two copies identical.
-5. **Plugin validation** — `claude plugin validate . --strict`.
+5. **Plugin validation** — `claude plugin validate .`.
 6. **Playwright** — the browser suite, including axe-core on every demo.
 
 `bash scripts/check.sh --prove` additionally runs deliberately broken fixtures

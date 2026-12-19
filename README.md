@@ -133,7 +133,7 @@ bash scripts/check.sh
 Six gates run in order: the unit, objective and integration suites; a portability
 lint over `skills/`; a check that no file under `skills/` loads an external
 resource; a check that every demo still matches its reference;
-`claude plugin validate . --strict`; and the browser suite, which drives every demo
+`claude plugin validate .`; and the browser suite, which drives every demo
 with the keyboard and scans it with axe-core.
 
 `bash scripts/check.sh --prove` additionally runs a deliberately broken fixture
