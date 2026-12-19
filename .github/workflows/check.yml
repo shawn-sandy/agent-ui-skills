@@ -9,25 +9,50 @@ permissions:
   contents: read
 
 jobs:
+  # The job id is the required status check on main; keep it named `check`.
   check:
     runs-on: ubuntu-latest
     steps:
+      # Every action is pinned to a full commit SHA, with its release tag in the comment.
       # No step here runs an authenticated git command, so the checkout token has no
       # reason to be written into .git/config.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: ci/package-lock.json
 
-      - run: npm install
+      # The plugin ships without a root lockfile (see .gitignore); CI installs from the
+      # committed CI-only one so every run resolves the same versions. See ci/README.md.
+      - run: cp ci/package-lock.json package-lock.json
 
-      - run: npx playwright install --with-deps chromium
+      - run: npm ci
+
+      - name: Read the locked Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the Playwright browser
+        id: playwright-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      # The browser came from the cache; its system libraries still need installing.
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       # Gate 5 of scripts/check.sh needs the Claude Code CLI. Everything else runs
-      # from the repo's own dependencies.
-      - run: npm install -g @anthropic-ai/claude-code
+      # from the repo's own dependencies. Pinned so a CLI release cannot change the
+      # gate's result between two runs of the same commit.
+      - run: npm install -g @anthropic-ai/claude-code@2.1.353
 
       - run: bash scripts/check.sh --prove
