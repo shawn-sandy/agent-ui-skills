@@ -1,0 +1,118 @@
+name: release
+
+# Manual only. Tags v<version> and opens a DRAFT GitHub release whose notes are the
+# matching "## [<version>]" section of CHANGELOG.md. Run `node scripts/bump-version.mjs`
+# and add the CHANGELOG section on main first; this workflow edits no files.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the leading v (e.g. 1.0.0 or 1.0.0-rc.1)
+        required: true
+        type: string
+      dry-run:
+        description: Print the tag and notes only; publish nothing
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.notes.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Inputs reach the shell through env, never by direct ${{ }} interpolation.
+      - name: Verify the manifests already carry the version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const v = process.env.VERSION;
+            if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/.test(v)) {
+              console.error(`::error::"${v}" is not a semver version (x.y.z or x.y.z-prerelease, no leading v)`);
+              process.exit(1);
+            }
+            const files = ["package.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"];
+            let bad = false;
+            for (const f of files) {
+              const got = JSON.parse(fs.readFileSync(f, "utf8")).version;
+              if (got !== v) { console.error(`::error file=${f}::version is ${got}, expected ${v}. Run node scripts/bump-version.mjs ${v} on main first.`); bad = true; }
+              else console.log(`${f}: ${got}`);
+            }
+            process.exit(bad ? 1 : 0);
+          '
+
+      - name: Extract the release notes from CHANGELOG.md
+        id: notes
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/release-notes.mjs "$VERSION" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Show what would be published
+        env:
+          VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry-run }}
+        run: |
+          {
+            echo "## Release v$VERSION (dry run: $DRY_RUN)"
+            echo
+            echo "Tag: \`v$VERSION\` at \`$GITHUB_SHA\`"
+            echo
+            cat "$RUNNER_TEMP/notes.md"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The only job with write access, and it never runs in dry-run mode.
+  publish:
+    needs: prepare
+    if: ${{ !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Same commit as prepare; the token stays out of .git/config because gh, not
+      # git, creates the tag.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create the tag and a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            echo "::error::tag $TAG already exists"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::a release for $TAG already exists"
+            exit 1
+          fi
+          node scripts/release-notes.mjs "$VERSION" CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+            --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
