@@ -16,6 +16,24 @@ Nothing under `sandbox/` is committed. Only the harness is committed:
 | `tests/sandbox/demo.pages.json` | points the `demo` project at the repo's own `references/demo.html` files |
 | `scripts/sandbox.sh` | installs, builds and tests the stacks, then checks `git status` |
 
+## Quick setup
+
+Needs Node.js 22, Python 3 and the repo's own setup (see
+[development.md](development.md)). The pages are built by an agent, so the first run
+has one manual step.
+
+1. Install the repo: `npm install && npx playwright install chromium`.
+2. Build the pages: start a session with the auk plugin installed, open this
+   repository, and give it the prompt under
+   [Rebuilding the pages with an agent](#rebuilding-the-pages-with-an-agent).
+3. Install, build and test every stack, then confirm nothing leaked into git:
+   `bash scripts/sandbox.sh all`.
+4. Read the result per skill and stack, and sort each failure with the `demo` column:
+   a failure only on a built page is a skill defect.
+
+After a skill changes, repeat steps 2 and 3. To test only some stacks, set
+`SANDBOX_STACKS`, for example `SANDBOX_STACKS=html,react`.
+
 ## What it proves
 
 - **The skills build outside plain HTML.** A React app and an Astro site get their
@@ -39,7 +57,7 @@ What the checks cover, per skill:
 | `ui-box` | `auk-box` renders as a block with `border-box`, a declared solid border, both colours and even padding on all four sides; `invert` swaps both colours; text at 200% grows the box instead of clipping; axe |
 | `ui-button` | every button has a `type` and none uses native `disabled`; icon-only buttons have a name; an `aria-disabled` button stays focusable and in the Tab order, and Enter, Space, click and Enter in a field neither activate nor submit; targets are at least 24px; axe |
 | `ui-alert` | `role` and `aria-live` match the variant, and `aria-atomic="true"`; the live region is empty in the document before the message, and the same element fills; focus stays put; severity word and hidden icon; axe with a message showing |
-| `ui-dialog` | native `<dialog class="auk-dialog">` named by its own heading, with no hand-written `role` or `aria-modal`; `data-dialog-open` opens it modally from the keyboard and focus moves in with a visible ring; initial focus is not on the header close control; Escape and `data-dialog-close` close it, and focus returns to the opener; Tab stays inside; a drag from the content released on the backdrop does not close it, but a backdrop click does; axe closed and open |
+| `ui-dialog` | native `<dialog class="auk-dialog">` named by its own heading, with no hand-written `role` or `aria-modal`; `data-dialog-open` opens it modally from the keyboard and focus moves in with a visible ring; initial focus lands on the safe footer action (the `data-dialog-close` button), not the header close control or the destructive action; Escape and `data-dialog-close` close it, and focus returns to the opener; Tab stays inside; a drag from the content released on the backdrop does not close it, but a backdrop click does; axe closed and open |
 | `ui-tabs` | `tablist`, `tab` and `tabpanel` roles; ids paired through `aria-controls` and `aria-labelledby`; exactly one `aria-selected="true"` with `tabindex="0"`; unselected panels `hidden`; arrow keys wrap; Home and End; `dir="rtl"` swaps the arrows; one Tab stop for the row; axe |
 | `ui-popover` | `role="group"` named by its own heading; trigger `aria-expanded` matches the real open state; a popover with an initial-focus target takes focus from the keyboard with a visible ring; Escape closes an `auto` popover and returns focus to the trigger; no `::backdrop` scrim, nothing `:modal`, and a control behind stays clickable; axe closed and open |
 
