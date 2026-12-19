@@ -9,7 +9,7 @@
 | Props | `id` — string — required, referenced by openers; `aria-labelledby` — id reference — required, points at the dialog heading; `aria-describedby` — id reference — optional; `data-dialog-open="<id>"` — on any opener element — required; `data-dialog-close` — boolean attribute on any descendant — optional; `autofocus` — boolean attribute on one descendant — optional; `data-dialog-fallback` — id reference — optional, where focus lands if the opener is gone |
 | Slots | `data-part="header"`; `data-part="body"`; `data-part="footer"` |
 | Variants | `none` |
-| Behaviour | `initDialog(dialog)` — wires openers, closers, backdrop dismissal and focus restoration; returns a teardown |
+| Behaviour | `initDialog(dialog)` — wires openers (delegated, so openers added later work), closers, backdrop dismissal when both press and release land on the backdrop, and focus restoration; returns a teardown |
 | WCAG | 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.7 Focus Visible; 4.1.2 Name, Role, Value |
 
 ## Structure
@@ -72,6 +72,11 @@ therefore sit in a layer declared before `auk`, for example `@layer reset, auk;`
 and strips its padding. Set a `--auk-dialog-*` property on `:root` for every instance,
 on an ancestor for one region, or on the element itself for one instance.
 
+`showModal()` makes the page behind inert but leaves it scrollable, so a wheel or
+touch scroll over the backdrop moves the page under the dialog. The `html:has()` rule
+locks the root scroller while a modal dialog is open and releases it on close, with no
+script involved.
+
 ```css
 @layer auk {
   .auk-dialog {
@@ -92,6 +97,10 @@ on an ancestor for one region, or on the element itself for one instance.
   .auk-dialog[open] {
     display: flex;
     flex-direction: column;
+  }
+
+  html:has(.auk-dialog[open]:modal) {
+    overflow: hidden;
   }
 
   .auk-dialog [data-part="header"] {
@@ -152,6 +161,13 @@ The browser supplies the trap, the inertness, Escape and the initial focus. The
 module supplies the three things it does not: wiring openers, dismissing on a
 backdrop click, and restoring focus to the exact element that opened the dialog.
 
+Openers are matched by one delegated click listener on the document rather than
+queried once, so an opener rendered after `initDialog` ran - a card drawn after a
+fetch, a re-rendered row - opens the dialog with no second call. A backdrop click
+closes the dialog only when the press also started on the backdrop: a press that
+starts on content and is released past the dialog's edge, such as a text selection,
+produces a click on the dialog itself and must not dismiss it.
+
 Focus restoration is written out rather than left to the browser on purpose. Native
 restoration is reliable when the user closes the dialog themselves, and unreliable
 when the dialog is closed from code or when the opener has been re-rendered in the
@@ -161,8 +177,9 @@ meantime. Storing the opener costs one line and removes the whole class of probl
 /**
  * Wire a native <dialog> for modal use.
  *
- * Openers are any element carrying `data-dialog-open="<dialog id>"`. Closers are any
- * descendant carrying `data-dialog-close`. Initial focus is left to the browser,
+ * Openers are any element carrying `data-dialog-open="<dialog id>"`, matched when
+ * clicked, so openers added after this runs work too. Closers are any descendant
+ * carrying `data-dialog-close`. Initial focus is left to the browser,
  * which honours the native `autofocus` attribute and draws a focus ring for it.
  *
  * On close, focus returns to the opener. If the opener has been removed from the
@@ -175,16 +192,21 @@ meantime. Storing the opener costs one line and removes the whole class of probl
 export function initDialog(dialog) {
   if (!dialog || !dialog.id) throw new Error('initDialog needs a <dialog> with an id');
 
-  const openers = Array.from(document.querySelectorAll('[data-dialog-open="' + dialog.id + '"]'));
+  const openerSelector = '[data-dialog-open="' + CSS.escape(dialog.id) + '"]';
   const closers = Array.from(dialog.querySelectorAll('[data-dialog-close]'));
   let opener = null;
+  let pressedBackdrop = false;
 
-  function open(event) {
+  // One listener on the document, matched at click time, so an opener inserted after
+  // this ran - a card rendered after a fetch - works without wiring it again.
+  function onDocumentClick(event) {
+    const target = event.target instanceof Element ? event.target.closest(openerSelector) : null;
+    if (!target) return;
     // Openers are any element, so an anchor would navigate and a submit button
     // would submit its form the moment after the dialog opened.
     event.preventDefault();
-    opener = event.currentTarget;
-    dialog.showModal();
+    opener = target;
+    if (!dialog.open) dialog.showModal();
   }
 
   function close(event) {
@@ -192,11 +214,20 @@ export function initDialog(dialog) {
     dialog.close();
   }
 
-  // Clicks land on the dialog itself only when they hit the backdrop: the top layer
-  // gives the backdrop the dialog's own box, and any click on real content is
+  // Presses land on the dialog itself only when they hit the backdrop: the top layer
+  // gives the backdrop the dialog's own box, and any press on real content is
   // retargeted to that content.
+  function onDialogPointerDown(event) {
+    pressedBackdrop = event.target === dialog;
+  }
+
+  // A click fires on the nearest common ancestor of press and release, so a press on
+  // content released over the backdrop - a text selection dragged past the edge -
+  // also targets the dialog. Close only when the press started on the backdrop too.
   function onDialogClick(event) {
-    if (event.target === dialog) dialog.close();
+    const fromBackdrop = pressedBackdrop && event.target === dialog;
+    pressedBackdrop = false;
+    if (fromBackdrop) dialog.close();
   }
 
   // Fires for every close path, including Escape, which the browser routes through
@@ -226,14 +257,16 @@ export function initDialog(dialog) {
     }, 0);
   }
 
-  openers.forEach((el) => el.addEventListener('click', open));
+  document.addEventListener('click', onDocumentClick);
   closers.forEach((el) => el.addEventListener('click', close));
+  dialog.addEventListener('pointerdown', onDialogPointerDown);
   dialog.addEventListener('click', onDialogClick);
   dialog.addEventListener('close', onClose);
 
   return function teardown() {
-    openers.forEach((el) => el.removeEventListener('click', open));
+    document.removeEventListener('click', onDocumentClick);
     closers.forEach((el) => el.removeEventListener('click', close));
+    dialog.removeEventListener('pointerdown', onDialogPointerDown);
     dialog.removeEventListener('click', onDialogClick);
     dialog.removeEventListener('close', onClose);
   };
@@ -274,7 +307,8 @@ export function initDialog(dialog) {
   because focus stranded on a hidden control is a dead end for a keyboard user; where
   it lands after that is the browser's choice, not a guarantee this component makes.
 - While open, the page behind is inert. That is `showModal()` doing it, not a
-  hand-rolled trap, which is why `show()` is banned in this component.
+  hand-rolled trap, which is why `show()` is banned in this component. The page
+  behind also stops scrolling, through the `html:has()` rule in the styles.
 - On close, focus returns to the stored opener. The `isConnected` check avoids
   focusing an element that has since been removed.
 
@@ -300,4 +334,5 @@ dialog, which is how the focus-restoration behaviour becomes visible.
 Look for: focus landing on "Keep account" rather than the close button, with a
 visible ring when the dialog was opened from the keyboard; Tab never reaching the
 page behind; Escape closing; and focus returning to whichever of the two buttons
-opened it.
+opened it. A press on the body text released over the backdrop leaves the dialog
+open, and the page behind does not scroll while it is open.

@@ -41,6 +41,10 @@ h2.section { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.0
     flex-direction: column;
   }
 
+  html:has(.auk-dialog[open]:modal) {
+    overflow: hidden;
+  }
+
   .auk-dialog [data-part="header"] {
     display: flex;
     align-items: flex-start;
@@ -141,8 +145,9 @@ h2.section { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.0
 /**
  * Wire a native <dialog> for modal use.
  *
- * Openers are any element carrying `data-dialog-open="<dialog id>"`. Closers are any
- * descendant carrying `data-dialog-close`. Initial focus is left to the browser,
+ * Openers are any element carrying `data-dialog-open="<dialog id>"`, matched when
+ * clicked, so openers added after this runs work too. Closers are any descendant
+ * carrying `data-dialog-close`. Initial focus is left to the browser,
  * which honours the native `autofocus` attribute and draws a focus ring for it.
  *
  * On close, focus returns to the opener. If the opener has been removed from the
@@ -155,16 +160,21 @@ h2.section { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.0
 function initDialog(dialog) {
   if (!dialog || !dialog.id) throw new Error('initDialog needs a <dialog> with an id');
 
-  const openers = Array.from(document.querySelectorAll('[data-dialog-open="' + dialog.id + '"]'));
+  const openerSelector = '[data-dialog-open="' + CSS.escape(dialog.id) + '"]';
   const closers = Array.from(dialog.querySelectorAll('[data-dialog-close]'));
   let opener = null;
+  let pressedBackdrop = false;
 
-  function open(event) {
+  // One listener on the document, matched at click time, so an opener inserted after
+  // this ran - a card rendered after a fetch - works without wiring it again.
+  function onDocumentClick(event) {
+    const target = event.target instanceof Element ? event.target.closest(openerSelector) : null;
+    if (!target) return;
     // Openers are any element, so an anchor would navigate and a submit button
     // would submit its form the moment after the dialog opened.
     event.preventDefault();
-    opener = event.currentTarget;
-    dialog.showModal();
+    opener = target;
+    if (!dialog.open) dialog.showModal();
   }
 
   function close(event) {
@@ -172,11 +182,20 @@ function initDialog(dialog) {
     dialog.close();
   }
 
-  // Clicks land on the dialog itself only when they hit the backdrop: the top layer
-  // gives the backdrop the dialog's own box, and any click on real content is
+  // Presses land on the dialog itself only when they hit the backdrop: the top layer
+  // gives the backdrop the dialog's own box, and any press on real content is
   // retargeted to that content.
+  function onDialogPointerDown(event) {
+    pressedBackdrop = event.target === dialog;
+  }
+
+  // A click fires on the nearest common ancestor of press and release, so a press on
+  // content released over the backdrop - a text selection dragged past the edge -
+  // also targets the dialog. Close only when the press started on the backdrop too.
   function onDialogClick(event) {
-    if (event.target === dialog) dialog.close();
+    const fromBackdrop = pressedBackdrop && event.target === dialog;
+    pressedBackdrop = false;
+    if (fromBackdrop) dialog.close();
   }
 
   // Fires for every close path, including Escape, which the browser routes through
@@ -206,14 +225,16 @@ function initDialog(dialog) {
     }, 0);
   }
 
-  openers.forEach((el) => el.addEventListener('click', open));
+  document.addEventListener('click', onDocumentClick);
   closers.forEach((el) => el.addEventListener('click', close));
+  dialog.addEventListener('pointerdown', onDialogPointerDown);
   dialog.addEventListener('click', onDialogClick);
   dialog.addEventListener('close', onClose);
 
   return function teardown() {
-    openers.forEach((el) => el.removeEventListener('click', open));
+    document.removeEventListener('click', onDocumentClick);
     closers.forEach((el) => el.removeEventListener('click', close));
+    dialog.removeEventListener('pointerdown', onDialogPointerDown);
     dialog.removeEventListener('click', onDialogClick);
     dialog.removeEventListener('close', onClose);
   };

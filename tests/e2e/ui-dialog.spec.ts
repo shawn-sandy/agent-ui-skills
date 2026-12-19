@@ -156,3 +156,58 @@ test('the backdrop dismisses, and a click on content does not', async ({ page })
   await page.mouse.click(5, 5);
   expect(await isOpen(page)).toBe(false);
 });
+
+test('a press inside the dialog released on the backdrop does not dismiss it', async ({ page }) => {
+  // Selecting text in the body and letting go past the edge: the click event fires on
+  // the nearest common ancestor of press and release, which is the dialog itself.
+  await page.locator('#open-top').click();
+  const body = await page.locator('#confirm-delete [data-part="body"] p').boundingBox();
+  await page.mouse.move(body!.x + 5, body!.y + body!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(5, 5, { steps: 5 });
+  await page.mouse.up();
+  expect(await isOpen(page)).toBe(true);
+
+  // A press and release both on the backdrop still dismisses.
+  await page.mouse.move(5, 5);
+  await page.mouse.down();
+  await page.mouse.up();
+  expect(await isOpen(page)).toBe(false);
+});
+
+test('an opener added after initDialog ran still opens the dialog', async ({ page }) => {
+  // Cards rendered after a fetch: the opener does not exist when the module wires up.
+  await page.evaluate(() => {
+    const late = document.createElement('a');
+    late.href = '#late-target';
+    late.id = 'open-late';
+    late.textContent = 'Late opener';
+    late.setAttribute('data-dialog-open', 'confirm-delete');
+    document.body.append(late);
+  });
+  await page.locator('#open-late').click();
+  expect(await isOpen(page)).toBe(true);
+  // preventDefault still applies, so the anchor did not navigate.
+  expect(await page.evaluate(() => location.hash)).toBe('');
+
+  await page.keyboard.press('Escape');
+  await expectFocus(page, 'open-late');
+});
+
+test('the page behind an open dialog does not scroll', async ({ page }) => {
+  await page.evaluate(() => {
+    const spacer = document.createElement('div');
+    spacer.style.blockSize = '4000px';
+    document.body.append(spacer);
+  });
+  await page.locator('#open-top').click();
+  await page.mouse.move(5, 5);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // Closing releases the lock.
+  await page.keyboard.press('Escape');
+  await page.mouse.wheel(0, 800);
+  await page.waitForFunction(() => window.scrollY > 0, null, { timeout: 2000 });
+});

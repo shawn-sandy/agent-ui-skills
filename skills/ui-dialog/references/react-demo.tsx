@@ -38,6 +38,7 @@ export function AukDialog({
   closeLabel = 'Close dialog',
   className,
   onClick,
+  onPointerDown,
   ...props
 }: AukDialogProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
@@ -77,9 +78,20 @@ export function AukDialog({
     restoreFocus();
   }, [onOpenChange, restoreFocus]);
 
+  // A press on content released over the backdrop also clicks the dialog itself, so
+  // close only when the press started on the backdrop too.
+  const pressedBackdropRef = React.useRef(false);
+
+  const handleBackdropPointerDown: React.PointerEventHandler<HTMLDialogElement> = (event) => {
+    onPointerDown?.(event);
+    pressedBackdropRef.current = event.target === event.currentTarget;
+  };
+
   const handleBackdropClick: React.MouseEventHandler<HTMLDialogElement> = (event) => {
     onClick?.(event);
-    if (!event.defaultPrevented && event.target === event.currentTarget) {
+    const fromBackdrop = pressedBackdropRef.current && event.target === event.currentTarget;
+    pressedBackdropRef.current = false;
+    if (!event.defaultPrevented && fromBackdrop) {
       onOpenChange(false);
     }
   };
@@ -93,6 +105,7 @@ export function AukDialog({
       aria-labelledby={titleId}
       aria-describedby={bodyId}
       data-dialog-fallback={fallbackId}
+      onPointerDown={handleBackdropPointerDown}
       onClick={handleBackdropClick}
       onClose={handleClose}
     >
