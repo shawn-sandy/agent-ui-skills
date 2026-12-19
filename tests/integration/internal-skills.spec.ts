@@ -49,6 +49,6 @@ describe('the skills CLI sees exactly the packaged skills', () => {
 
 describe('the README advertises the skills CLI install', () => {
   it('carries the exact install command', () => {
-    expect(readFileSync(resolve(ROOT, 'README.md'), 'utf8')).toContain('npx skills add shawn-sandy/agent-ui-skills');
+    expect(readFileSync(resolve(ROOT, 'README.md'), 'utf8')).toContain('npx skills add shawn-sandy/auk');
   });
 });
