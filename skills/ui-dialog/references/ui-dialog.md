@@ -139,6 +139,11 @@ script involved.
     flex: none;
   }
 
+  .auk-dialog [data-part="close"]:not(.auk-button) {
+    min-inline-size: var(--auk-dialog-close-size, 2.75rem);
+    min-block-size: var(--auk-dialog-close-size, 2.75rem);
+  }
+
   .auk-dialog [data-part="close"]:focus-visible,
   .auk-dialog [data-part="footer"] .auk-button:focus-visible {
     outline: var(--auk-dialog-focus-width, 3px) solid var(--auk-dialog-focus-color, #111827);

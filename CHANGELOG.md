@@ -15,9 +15,15 @@ minor release may still change the public surface.
   plain HTML and says so, and it flags any existing component it left out. This
   replaces the compose skill's rule of building a missing sibling first.
 - `ui-dialog` and `ui-popover`: the header close is an icon-only auk button carrying
-  `data-part="close"`. The `auk-dialog-close` class and the `--auk-dialog-close-*` and
-  `--auk-popover-close-*` properties are removed; theme the close through
-  `--auk-button-*`.
+  `data-part="close"`. The `auk-dialog-close` class and the close's colour, border,
+  radius and font properties are removed; theme the close through `--auk-button-*`.
+  `--auk-dialog-close-size` and `--auk-popover-close-size` now size only a close written
+  as a plain button, in a project without the auk button.
+
+### Fixed
+
+- `ui-dialog`: the React example's `title` prop no longer clashes with the native
+  `title` attribute's type.
 
 ## 0.1.0 - 2026-12-19
 

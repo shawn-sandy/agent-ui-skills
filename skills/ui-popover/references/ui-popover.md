@@ -203,6 +203,11 @@ on an ancestor for one region, or on the element itself for one instance.
     flex: none;
   }
 
+  .auk-popover [data-part="close"]:not(.auk-button) {
+    min-inline-size: var(--auk-popover-close-size, 2.75rem);
+    min-block-size: var(--auk-popover-close-size, 2.75rem);
+  }
+
   .auk-popover [data-part="close"]:focus-visible,
   .auk-popover [data-part="body"] :focus-visible {
     outline: var(--auk-popover-focus-width, 3px) solid var(--auk-popover-focus-color, #111827);

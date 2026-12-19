@@ -1,6 +1,6 @@
 # Custom properties
 
-Every `--auk-*` property the component references read - 123 across
+Every `--auk-*` property the component references read - 125 across
 6 components - with the literal fallback the browser uses when nobody sets it.
 Kind is `brand` for a colour, corner radius or type family, which `ui-theme` maps through
 the auk role layer, and `measured` for a size, spacing, duration or placement that
@@ -156,6 +156,7 @@ Reads roles: `var(--auk-role-text)`, `var(--auk-role-surface)`, `var(--auk-role-
 | `--auk-dialog-title-line-height` | `1.4` | measured |
 | `--auk-dialog-body-color` | `#374151` | brand |
 | `--auk-dialog-line-height` | `1.5` | measured |
+| `--auk-dialog-close-size` | `2.75rem` | measured |
 | `--auk-dialog-focus-width` | `3px` | measured |
 | `--auk-dialog-focus-color` | `#111827` | brand |
 | `--auk-dialog-focus-offset` | `2px` | measured |
@@ -197,6 +198,7 @@ Reads roles: `var(--auk-role-text)`, `var(--auk-role-surface)`, `var(--auk-role-
 | `--auk-popover-title-line-height` | `1.4` | measured |
 | `--auk-popover-body-color` | `#374151` | brand |
 | `--auk-popover-line-height` | `1.5` | measured |
+| `--auk-popover-close-size` | `2.75rem` | measured |
 | `--auk-popover-focus-width` | `3px` | measured |
 | `--auk-popover-focus-color` | `#111827` | brand |
 | `--auk-popover-focus-offset` | `2px` | measured |

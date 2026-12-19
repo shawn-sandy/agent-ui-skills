@@ -1561,6 +1561,22 @@
           }
         }
       },
+      "close-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "com.github.shawn-sandy.agent-ui-skills": {
+            "css": "--auk-dialog-close-size",
+            "component": "dialog",
+            "kind": "measured",
+            "fallback": "2.75rem",
+            "floor": "none"
+          }
+        }
+      },
       "focus-width": {
         "$type": "dimension",
         "$value": {
@@ -1907,6 +1923,22 @@
             "component": "popover",
             "kind": "measured",
             "fallback": "1.5",
+            "floor": "none"
+          }
+        }
+      },
+      "close-size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.75,
+          "unit": "rem"
+        },
+        "$extensions": {
+          "com.github.shawn-sandy.agent-ui-skills": {
+            "css": "--auk-popover-close-size",
+            "component": "popover",
+            "kind": "measured",
+            "fallback": "2.75rem",
             "floor": "none"
           }
         }

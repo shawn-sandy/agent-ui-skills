@@ -323,3 +323,14 @@ test('4.1.2 Name, Role, Value: the manual popover close is an icon-only auk butt
   await close.click();
   expect(await isOpen(page, 'notes-popover')).toBe(false);
 });
+
+test('a close written as a plain button, without the auk button, keeps a 44 by 44 target', async ({ page }) => {
+  // A project without the auk button builds the close as a native <button>. The popover
+  // then sizes it itself, so the fallback is not a smaller target than the button.
+  await page.locator('#notes-trigger').click();
+  const close = page.locator('#notes-close');
+  await close.evaluate((el) => el.classList.remove('auk-button'));
+  const box = (await close.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+});

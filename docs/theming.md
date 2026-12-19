@@ -160,7 +160,8 @@ leaving the measured properties alone.
 
 The tab target size is not asserted, so its token carries `floor: none` rather than a
 number nobody measured. The dialog and popover closes are auk buttons, so they take the
-button's target size. Dimension roles - spacing
+button's target size; a close written as a plain button, in a project without the auk
+button, takes `--auk-dialog-close-size` or `--auk-popover-close-size` instead. Dimension roles - spacing
 steps, type sizes, target size, focus width as roles with these floors - are a
 follow-up plan; today the token file records the floors and `ui-theme` binds brand
 only.
@@ -207,7 +208,8 @@ component is known to meet. Change them and the guarantee goes with them:
 - Focus ring width and offset: `--auk-<component>-focus-width` and
   `--auk-<component>-focus-offset`.
 - Minimum target size: `--auk-button-min-size`, which also sizes the dialog and
-  popover closes, and `--auk-tabs-tab-min-size`.
+  popover closes, `--auk-tabs-tab-min-size`, and `--auk-dialog-close-size` and
+  `--auk-popover-close-size` for a close written as a plain button.
 - Motion: `--auk-button-transition-duration` runs only under
   `@media (prefers-reduced-motion: no-preference)`; a reader who asked for less motion
   gets none, and a theme must not put it back.
