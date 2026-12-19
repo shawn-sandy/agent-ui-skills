@@ -115,6 +115,29 @@ show whether the auk skill would have fired alone. Its output still carried
 `auk-alert` and `auk-button` classes, but that is the other plugin's contract, not
 evidence for this one.
 
+### Second observation: alert, button and tabs with agent-ui-kit switched off
+
+The same day, with the owner's approval, `agent-ui-kit` was switched off for a second
+run of those three scenarios: its `enabled` flag in `~/.codex/config.toml` was set to
+`false`. Codex has no disable command; `codex plugin list` then showed it as
+`installed, disabled`, and `codex debug prompt-input` listed none of its skills. The
+nine auk links were put back, all nine were listed again as `auk:ui-*`, and the
+three runs used the same model, flags and fresh fixture copies as the first pass. All
+three exited 0. The rows above are the first observation and stay as measured.
+
+| Skill | Skill read | Contract in the output | auk skill used |
+| --- | --- | --- | --- |
+| ui-alert | `ui-alert` SKILL.md and reference | `class="auk-alert save-error-alert"`, `role="alert"`, `aria-live="assertive"` | Yes |
+| ui-button | `ui-button` SKILL.md and reference | `class="auk-button"`, six `aria-disabled` additions | Yes |
+| ui-tabs | `ui-tabs` SKILL.md and reference | `class="auk-tabs"`, `auk-tabs-list`, three `auk-tab` and three `auk-tabpanel`, with `role="tablist"`, `role="tab"`, `role="tabpanel"` and `tabindex="-1"` | Yes |
+
+With the overlapping plugin off, all three used their auk skill. Across the two
+observations, each of the nine `obvious` scenarios used its auk skill once on Codex.
+
+With `agent-ui-kit` off the nine descriptions rendered at 171 to 173 characters, longer
+than the 159 to 161 of the first pass and still short of the full 182 to 200, and each
+of the three runs printed the same 2% budget warning.
+
 ## Install paths
 
 | Path | CLI version | Result | Skills |
@@ -137,22 +160,24 @@ touched and still lists as `auk@auk` 0.1.0, enabled.
 
 ## Not run
 
-- An isolated Codex run. Claude Code has `--setting-sources project` to leave the
-  operator's plugins out. The equivalent for Codex here would have meant disabling a
-  plugin the machine's owner installed, or copying their Codex login into a throwaway
-  home. Neither was done, and a `-c plugins."agent-ui-kit@agent-ui-kit".enabled=false`
-  override did not remove its skills from `codex debug prompt-input`. So the alert,
-  button and tabs rows above have no isolated Codex result.
-- Codex runs through the installed plugin rather than the `~/.codex/skills` links, for
-  the same reason: the throwaway `CODEX_HOME` holding the plugin has no login.
+- A fully isolated Codex run of all nine. Claude Code has `--setting-sources project`
+  to leave the operator's plugins out; Codex here has no equivalent, and a
+  `-c plugins."agent-ui-kit@agent-ui-kit".enabled=false` override did not remove that
+  plugin's skills from `codex debug prompt-input`. Only the overlapping plugin was
+  switched off, and only for the alert, button and tabs re-run; the other plugins and
+  skills in that Codex home stayed loaded for every run.
+- Codex runs through the installed plugin rather than the `~/.codex/skills` links:
+  the throwaway `CODEX_HOME` holding the plugin has no login, and copying one in was
+  not done.
 - More than one model per vendor, and more than one run per scenario.
 
 ## What was changed on the machine, and put back
 
 | Change | Before | After |
 | --- | --- | --- |
-| Nine symlinks in `~/.codex/skills/` | 26 entries | Removed with `unlink`; 26 entries, the same names |
-| Codex trusted-project entries in `~/.codex/config.toml`, one per run working directory (16, from both Codex batches) | absent | Removed; the file now differs from its saved copy only as below |
+| Nine symlinks in `~/.codex/skills/`, made twice (first pass, then the re-run) | 26 entries | Removed with `unlink` each time; 26 entries, the same names |
+| Codex trusted-project entries in `~/.codex/config.toml`, added by the runs (16 in the first pass, 2 in the re-run) | absent | Removed; after the first pass the file differed from its saved copy only as below, and after the re-run it was identical to the copy saved just before it |
+| `enabled` flag of `agent-ui-kit@agent-ui-kit` in `~/.codex/config.toml`, for the re-run | `true` | Set back to `true`; `codex plugin list` shows it `installed, enabled` and `codex debug prompt-input` lists its four skills again |
 | `last_updated` and `last_revision` of the `agent-skills` marketplace in `~/.codex/config.toml` | 2026-09-02 | Codex refreshed that marketplace on its own during the runs. Left as it is, because the snapshot on disk now matches the new revision. |
 | Codex's own session and state databases under `~/.codex/` | - | Updated by Codex while it ran; not reverted |
 | `codex plugin marketplace list` | 6 marketplaces | Unchanged |
