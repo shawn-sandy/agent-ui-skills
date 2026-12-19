@@ -10,7 +10,7 @@
 | Slots | `data-part="header"`; `data-part="body"`; `data-part="footer"` |
 | Variants | `none` |
 | Behaviour | `initDialog(dialog)` — wires openers (delegated, so openers added later work), closers, backdrop dismissal when both press and release land on the backdrop, and focus restoration; returns a teardown |
-| WCAG | 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.7 Focus Visible; 4.1.2 Name, Role, Value |
+| WCAG | 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value |
 
 ## Structure
 
@@ -137,6 +137,11 @@ script involved.
 
   .auk-dialog [data-part="close"] {
     flex: none;
+  }
+
+  .auk-dialog [data-part="close"]:not(.auk-button) {
+    min-inline-size: var(--auk-dialog-close-size, max(44px, 2.75rem));
+    min-block-size: var(--auk-dialog-close-size, max(44px, 2.75rem));
   }
 
   .auk-dialog [data-part="close"]:focus-visible,
@@ -315,6 +320,9 @@ export function initDialog(dialog) {
   opening element on close.
 - **2.4.7 Focus Visible** — a non-zero focus outline on the controls inside, asserted
   after opening the dialog from the keyboard.
+- **2.5.8 Target Size (Minimum)** — the header close measures at least 44 by 44 CSS
+  pixels, as an auk button or as a plain button, and keeps that floor when the root
+  font size is below 16px. Measured from the bounding box in the browser suite.
 - **4.1.2 Name, Role, Value** — dialog role and accessible name, and a named close
   button.
 

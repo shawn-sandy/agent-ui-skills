@@ -19,7 +19,7 @@ type FocusRef = { current: HTMLElement | null };
 export interface AukDialogProps
   extends Omit<
     React.DialogHTMLAttributes<HTMLDialogElement>,
-    'aria-describedby' | 'aria-labelledby' | 'onClose' | 'open'
+    'aria-describedby' | 'aria-labelledby' | 'onClose' | 'open' | 'title'
   > {
   id: string;
   title: React.ReactNode;

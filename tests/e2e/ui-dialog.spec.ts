@@ -225,3 +225,20 @@ test('4.1.2 Name, Role, Value: the header close is an icon-only auk button with 
   await close.click();
   expect(await isOpen(page)).toBe(false);
 });
+
+test('2.5.8 Target Size (Minimum): the close keeps a 44 by 44 target, as an auk button or a plain one, at a small root font', async ({
+  page,
+}) => {
+  // A project without the auk button builds the close as a native <button>, which the
+  // dialog sizes itself. Both floors hold when the root font is below 16px, where a
+  // bare 2.75rem would fall under 44px.
+  await page.evaluate(() => (document.documentElement.style.fontSize = '10px'));
+  await page.locator('#open-top').click();
+  const close = page.locator('#confirm-delete [data-part="close"]');
+  for (const plain of [false, true]) {
+    if (plain) await close.evaluate((el) => el.classList.remove('auk-button'));
+    const box = (await close.boundingBox())!;
+    expect(box.width, plain ? 'plain close width' : 'auk-button close width').toBeGreaterThanOrEqual(44);
+    expect(box.height, plain ? 'plain close height' : 'auk-button close height').toBeGreaterThanOrEqual(44);
+  }
+});

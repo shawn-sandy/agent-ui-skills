@@ -15,7 +15,7 @@ the two gaps that attribute leaves, both measured in a browser rather than assum
 | Slots | `data-part="header"`; `data-part="body"` |
 | Variants | `none` |
 | Behaviour | `initPopover(popover)` — mirrors the open state onto every trigger's `aria-expanded` and restores focus to the trigger when a `manual` popover closes with focus stranded inside it; returns a teardown |
-| WCAG | 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.7 Focus Visible; 4.1.2 Name, Role, Value |
+| WCAG | 1.4.3 Contrast (Minimum); 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum); 4.1.2 Name, Role, Value |
 
 Mode is the native `popover` attribute rather than a `data-variant`, so it sits in
 Props. An `auto` popover closes on Escape and on a click outside it, and opening a
@@ -203,6 +203,11 @@ on an ancestor for one region, or on the element itself for one instance.
     flex: none;
   }
 
+  .auk-popover [data-part="close"]:not(.auk-button) {
+    min-inline-size: var(--auk-popover-close-size, max(44px, 2.75rem));
+    min-block-size: var(--auk-popover-close-size, max(44px, 2.75rem));
+  }
+
   .auk-popover [data-part="close"]:focus-visible,
   .auk-popover [data-part="body"] :focus-visible {
     outline: var(--auk-popover-focus-width, 3px) solid var(--auk-popover-focus-color, #111827);
@@ -339,6 +344,9 @@ export function initPopover(popover) {
   returns to the trigger when either mode closes.
 - **2.4.7 Focus Visible** — a non-zero focus outline on the controls inside, asserted
   after opening the popover from the keyboard.
+- **2.5.8 Target Size (Minimum)** — the header close measures at least 44 by 44 CSS
+  pixels, as an auk button or as a plain button, and keeps that floor when the root
+  font size is below 16px. Measured from the bounding box in the browser suite.
 - **4.1.2 Name, Role, Value** — the group role and its accessible name, a named close
   button, and `aria-expanded` on the trigger tracking the popover's real state.
 

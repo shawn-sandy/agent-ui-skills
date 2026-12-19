@@ -1,7 +1,7 @@
 /**
  * The type mapping behind skills/ui-theme/references/auk.tokens.json. The byte-equality
  * pin in tests/integration/tokens-file.spec.ts would happily freeze a wrong shape, so
- * each fallback category states the DTCG shape it must become here - and the twelve
+ * each fallback category states the DTCG shape it must become here - and the fifteen
  * literals the format cannot type are listed by name, so that count cannot drift.
  */
 import { describe, expect, it } from 'vitest';
@@ -71,13 +71,16 @@ describe('tokenFor types a shipped fallback', () => {
     ['--auk-popover-max-block-size', 'calc(100vh - 4rem)', 'dimension'],
     ['--auk-popover-position-area', 'block-end span-inline-end', 'string'],
     ['--auk-popover-position-try-fallbacks', 'flip-block, flip-inline, flip-block flip-inline', 'string'],
+    ['--auk-button-min-size', 'max(44px, 2.75rem)', 'dimension'],
+    ['--auk-dialog-close-size', 'max(44px, 2.75rem)', 'dimension'],
+    ['--auk-popover-close-size', 'max(44px, 2.75rem)', 'dimension'],
   ];
 
   it.each(RAW)('%s keeps %s verbatim as a raw string of the category type', (property, fallback, type) => {
     expect(tokenFor(property, fallback)).toEqual({ $type: type, $value: fallback, raw: true });
   });
 
-  it('exactly those twelve properties are raw across the shipped references', () => {
+  it('exactly those fifteen properties are raw across the shipped references', () => {
     const raw = readProperties(resolve(ROOT, 'skills'))
       .filter((p) => tokenFor(p.property, p.fallback).raw)
       .map((p) => p.property)

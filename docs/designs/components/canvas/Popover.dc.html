@@ -115,6 +115,11 @@ a { color: #1a56db; } a:hover { color: #1e429f; }
     flex: none;
   }
 
+  .auk-popover [data-part="close"]:not(.auk-button) {
+    min-inline-size: var(--auk-popover-close-size, max(44px, 2.75rem));
+    min-block-size: var(--auk-popover-close-size, max(44px, 2.75rem));
+  }
+
   .auk-popover [data-part="close"]:focus-visible,
   .auk-popover [data-part="body"] :focus-visible {
     outline: var(--auk-popover-focus-width, 3px) solid var(--auk-popover-focus-color, #111827);
