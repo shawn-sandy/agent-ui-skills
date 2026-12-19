@@ -55,9 +55,10 @@ popover; every other attribute here is written once by hand and never rewritten.
      role="group" aria-labelledby="notes-popover-title">
   <div data-part="header">
     <h2 data-part="title" id="notes-popover-title">What changed</h2>
-    <button data-part="close" type="button" popovertarget="notes-popover"
-            popovertargetaction="hide" aria-label="Close release notes">
-      <span aria-hidden="true">&#215;</span>
+    <button class="auk-button" type="button" data-variant="secondary" data-icon-only
+            data-part="close" popovertarget="notes-popover" popovertargetaction="hide"
+            aria-label="Close release notes">
+      <span data-part="icon" aria-hidden="true">&#215;</span>
     </button>
   </div>
   <div data-part="body">
@@ -200,15 +201,6 @@ on an ancestor for one region, or on the element itself for one instance.
 
   .auk-popover [data-part="close"] {
     flex: none;
-    min-inline-size: var(--auk-popover-close-size, 2.75rem);
-    min-block-size: var(--auk-popover-close-size, 2.75rem);
-    border: var(--auk-popover-close-border-width, 1px) solid var(--auk-popover-close-border-color, transparent);
-    border-radius: var(--auk-popover-close-radius, 0.375rem);
-    font-family: var(--auk-popover-font-family, inherit);
-    font-size: var(--auk-popover-close-font-size, 1.25rem);
-    color: var(--auk-popover-close-color, #1f2937);
-    background-color: var(--auk-popover-close-bg, transparent);
-    cursor: pointer;
   }
 
   .auk-popover [data-part="close"]:focus-visible,

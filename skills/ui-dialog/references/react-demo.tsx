@@ -121,15 +121,19 @@ export function AukDialog({
     >
       <div data-part="header">
         <h2 id={titleId}>{title}</h2>
-        <button
-          className="auk-dialog-close"
+        <AukButton
           type="button"
+          variant="secondary"
+          iconOnly
+          data-part="close"
           data-dialog-close=""
           aria-label={closeLabel}
           onClick={() => onOpenChange(false)}
         >
-          <span aria-hidden="true">&times;</span>
-        </button>
+          <span data-part="icon" aria-hidden="true">
+            &times;
+          </span>
+        </AukButton>
       </div>
 
       <div data-part="body" id={bodyId}>

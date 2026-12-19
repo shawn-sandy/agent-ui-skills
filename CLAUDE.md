@@ -73,6 +73,12 @@ Beyond `SKILL.md`, the reference and the demo, two files are required and easy t
 - `evals/ui-<component>.json` - at least three scenarios whose kinds include `obvious`,
   `oblique` and `adjacent`. Asserted by `tests/objective.spec.ts`.
 
+A component that contains another auk component builds with it: reuse it when the
+project has it, write plain HTML when it does not, and flag in the reply any one the
+build skipped. Its `SKILL.md` names that component's skill;
+`tests/unit/sibling-components.spec.ts` asserts it. See
+`docs/component-spec.md`, "Components inside a component".
+
 `/new-component` walks the whole running order.
 
 ## Portability rules for skills/

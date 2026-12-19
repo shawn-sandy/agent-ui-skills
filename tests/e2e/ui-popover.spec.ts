@@ -309,3 +309,17 @@ test('data-placement opens the popover at page positions', async ({ page }) => {
     expect(await isOpen(page, 'filters-popover')).toBe(false);
   }
 });
+
+test('4.1.2 Name, Role, Value: the manual popover close is an icon-only auk button with its own name', async ({
+  page,
+}) => {
+  // The popover builds with the auk button rather than a close control of its own, so
+  // a change to the button reaches every close in the project.
+  await page.locator('#notes-trigger').click();
+  const close = page.locator('#notes-close');
+  await expect(close).toHaveClass(/(^|\s)auk-button(\s|$)/);
+  await expect(close).toHaveAttribute('data-icon-only', '');
+  await expect(close).toHaveAccessibleName('Close release notes');
+  await close.click();
+  expect(await isOpen(page, 'notes-popover')).toBe(false);
+});

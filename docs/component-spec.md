@@ -71,7 +71,7 @@ guess and no reviewer has to arbitrate.
 | What belongs in the Props row? | Every attribute a consumer is expected to set or read, including ARIA ones. Attributes the module writes and nobody sets go in the Behaviour section instead. |
 | What does an agent emit in a component-based project? | The `ui-compose` mapping. `skills/ui-compose/references/ui-compose.md` maps every contract row to a typed prop, a hard-coded value, a derived value or the module's own attribute, and every component's Build it points at it with the four rules on the line: props from the contract table, split only on structure, compose sibling auk components, render alone. |
 | How is a union type written in a table cell? | With quoted values and the word `or`, not a pipe: `"true" or "false" or "mixed"`. A raw pipe breaks the table. |
-| What is the full custom property grammar? | `--auk-<component-slug>[-<variant-or-state>][-<part>]-<property>`. The property is always last; qualifiers sit between the component slug and the property, variant or state before part. `--auk-dialog-close-bg`, `--auk-alert-success-bg`, `--auk-tabs-selected-tab-border-block-end-color`. Segments are omitted when there is only one of the thing. |
+| What is the full custom property grammar? | `--auk-<component-slug>[-<variant-or-state>][-<part>]-<property>`. The property is always last; qualifiers sit between the component slug and the property, variant or state before part. `--auk-dialog-body-color`, `--auk-alert-success-bg`, `--auk-tabs-selected-tab-border-block-end-color`. Segments are omitted when there is only one of the thing. |
 | How do skill names and component slugs map? | The skill name and directory are `ui-<component-slug>`. Strip exactly one leading `ui-` for the root class (`auk-icon-button`), custom properties, init function (`initIconButton`), React projection names and H1. |
 | Are `###` subheadings allowed inside a section? | No. Sections are flat. The Accessibility section uses the bold labels **Keyboard**, **ARIA**, **Focus management** and **WCAG 2.2 AA criteria claimed**, in that order. |
 | Is an applicable-but-unclaimed WCAG criterion a defect? | No. Only an unbacked claim is. Claim what the browser suite actually asserts, and leave the rest out rather than writing an assertion-free promise. |
@@ -203,13 +203,34 @@ One sentence: what it is.
 ## Build it
 1. Read `references/ui-<component-slug>.md`.
 2. Copy the Structure and Styles blocks.
-3. In a component-based project, follow `ui-compose`: props from the contract table,
+3. Name each auk component the markup contains, for example `ui-button`. Use it
+   where the project has it; write plain HTML where it does not, and say so.
+4. In a component-based project, follow `ui-compose`: props from the contract table,
    split only on structure, compose sibling auk components, render alone.
-4. ...
+5. ...
 
 ## Non-negotiable
 - the accessibility rules that must survive any port
 ```
+
+### Components inside a component
+
+A component whose markup contains another auk component - a dialog's buttons, a
+popover's trigger and close - builds with that component. Its Build it names the
+component's skill, and every build follows three cases:
+
+- **The project has it:** reuse it. Render the project's component, or its class and
+  markup, rather than a second copy written by hand. The project has it when a
+  stylesheet contains its `auk-<slug>` selector or a component renders that class.
+- **The project does not have it:** write plain HTML for that part - a native
+  `<button>` with no auk class - and say so in the reply. The missing component is
+  not built first.
+- **A build skips one the project has:** the reply names it and gives the reason, so
+  a reviewer sees it as a flag rather than a silent choice.
+
+Parts that belong to the component itself stay its own: a tab is `role="tab"`, not a
+button. `tests/unit/sibling-components.spec.ts` fails when a reference's markup uses
+another component's root class and its `SKILL.md` does not name that skill.
 
 ## 2. references/&lt;skill-name&gt;.md
 
@@ -374,6 +395,8 @@ Before a component is done:
 - [ ] Description is third person, pronoun-free, and covers oblique phrasing.
 - [ ] Body is under 100 lines and holds no component code.
 - [ ] Build it points at `ui-compose` with the four rules on the line.
+- [ ] Build it names every auk component the markup contains, with the reuse, plain
+      HTML and flag cases.
 - [ ] Contract table has all seven rows, in order.
 - [ ] All five reference sections present, in order, one fenced block each.
 - [ ] Every themeable CSS value is `var(--auk-<component-slug>-*, literal)`.

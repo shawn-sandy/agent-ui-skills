@@ -38,9 +38,12 @@ request already maps cleanly to the contract, proceed and state any assumptions.
 3. Copy the Behaviour module and call `initDialog(dialogElement)` once per dialog.
 4. Copy the Styles block as-is, including the `::backdrop` rule. Override
    `--auk-dialog-*` to theme it.
-5. In a component-based project, follow `ui-compose`: props from the contract table,
+5. The dialog contains `ui-button`: the header close and the footer actions. Where
+   the project has the auk button, use it for each; where it does not, write a
+   native `<button>` and say so. Name in the reply any auk button the build skipped.
+6. In a component-based project, follow `ui-compose`: props from the contract table,
    split only on structure, compose sibling auk components, render alone.
-6. Open `references/demo.html` and check the four behaviours listed there.
+7. Open `references/demo.html` and check the four behaviours listed there.
 
 ## Non-negotiable
 

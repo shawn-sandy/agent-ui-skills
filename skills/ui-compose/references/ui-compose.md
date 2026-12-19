@@ -136,8 +136,9 @@ component imports and renders it, passing the sibling's props: the variant, and 
 opener or trigger attributes the contract puts on that element. It never re-types
 the sibling's markup or its class. A hand-typed `auk-button` inside a dialog file is
 a second copy of the button that drifts the first time the button changes. If the
-sibling is not in the project yet, build it from its own skill first, then compose
-it.
+sibling is not in the project, the part is plain HTML - a native `<button>` with no
+auk class - and the reply says so; the missing sibling is not built first. A build
+that leaves out a sibling the project owns names it in the reply, with the reason.
 
 **Render alone.** The emitted component renders with nothing but its own file, the
 component's Styles block and, where the contract has one, its Behaviour module: no
@@ -179,6 +180,10 @@ copy of it is the drift the compose rule exists to prevent.
   prop, the hard-coded value, the derived value or the module that owns it - and
   names any split, so a reviewer can check the surface against the contract
   without opening the file.
+- The reply lists the sibling auk components the component contains: each one
+  composed, written as plain HTML because the project does not have it, or skipped
+  although the project has it, with the reason. A skipped sibling is a flag for the
+  reviewer, not a silent choice.
 
 ## Worked example
 

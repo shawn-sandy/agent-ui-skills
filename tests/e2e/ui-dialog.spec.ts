@@ -211,3 +211,17 @@ test('the page behind an open dialog does not scroll', async ({ page }) => {
   await page.mouse.wheel(0, 800);
   await page.waitForFunction(() => window.scrollY > 0, null, { timeout: 2000 });
 });
+
+test('4.1.2 Name, Role, Value: the header close is an icon-only auk button with its own name', async ({
+  page,
+}) => {
+  // The dialog builds with the auk button rather than a close control of its own, so a
+  // change to the button reaches every close in the project.
+  await page.locator('#open-top').click();
+  const close = page.locator('#confirm-delete [data-part="header"] [data-dialog-close]');
+  await expect(close).toHaveClass(/(^|\s)auk-button(\s|$)/);
+  await expect(close).toHaveAttribute('data-icon-only', '');
+  await expect(close).toHaveAccessibleName('Close dialog');
+  await close.click();
+  expect(await isOpen(page)).toBe(false);
+});

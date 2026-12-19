@@ -44,9 +44,12 @@ proceed and state any assumptions.
 4. Choose placement: omit `data-placement` or use `trigger`, or set a viewport placement.
 5. Copy the Behaviour module and call `initPopover(popoverElement)` once per popover.
 6. Copy the Styles block as-is. Override `--auk-popover-*` to theme it.
-7. In a component-based project, follow `ui-compose`: props from the contract table,
+7. The popover contains `ui-button`: its triggers and a `manual` popover's close.
+   Where the project has the auk button, use it for each; where it does not, write a
+   native `<button>` and say so. Name in the reply any auk button the build skipped.
+8. In a component-based project, follow `ui-compose`: props from the contract table,
    split only on structure, compose sibling auk components, render alone.
-8. Open `references/demo.html` and check the behaviours listed there.
+9. Open `references/demo.html` and check the behaviours listed there.
 
 ## Non-negotiable
 
