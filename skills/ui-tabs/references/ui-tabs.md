@@ -123,19 +123,36 @@ is the single most common way a tab set is built wrong.
 Selection follows focus. Arrowing onto a tab selects it immediately, which is correct
 when panels are already in the document and switching is free.
 
+The arrow keys follow what the user sees. The module reads the root's computed
+`direction` on every keypress, so under `dir="rtl"` - set on the root or on any
+ancestor, before or after `initTabs` runs - `ArrowRight` moves to the tab on the
+right, which is the previous one in source order.
+
+A tab set may sit inside another set's panel. Each `initTabs` call takes only the tabs
+of its root's own tablist, so the outer set never moves focus onto, or changes the
+state of, the inner set's tabs and panels. Initialize each set with its own call.
+
 ```js
 /**
  * Wire a tab set for roving-tabindex keyboard navigation.
  *
- * Reads its structure from ARIA, not from classes: tabs are `[role="tab"]` inside
- * the root, and each tab's panel is the element its `aria-controls` names. The
- * markup is expected to start in a valid state; this keeps it valid.
+ * Reads its structure from ARIA, not from classes: tabs are the `[role="tab"]`
+ * elements of the root's own `[role="tablist"]`, and each tab's panel is the element
+ * its `aria-controls` names. The markup is expected to start in a valid state; this
+ * keeps it valid.
  *
  * @param {HTMLElement} root - the element wrapping the tablist and its panels
  * @returns {() => void} teardown that removes every listener this added
  */
 export function initTabs(root) {
-  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  // Only the root's own tablist, and only tabs whose nearest tablist is that one: a
+  // tab set nested inside a panel has tabs of its own, and they belong to it.
+  const tablist = root.querySelector('[role="tablist"]');
+  const tabs = tablist
+    ? Array.from(tablist.querySelectorAll('[role="tab"]')).filter(
+        (tab) => tab.closest('[role="tablist"]') === tablist,
+      )
+    : [];
   if (tabs.length === 0) throw new Error('initTabs found no [role="tab"] inside the root');
 
   // getElementById, not querySelector('#' + id): ids are document-unique, and an id
@@ -165,9 +182,15 @@ export function initTabs(root) {
     const last = tabs.length - 1;
     let next = null;
 
+    // Read at keydown, not at init, so a direction set or changed later still holds.
+    // In a right-to-left row the next tab sits on the left, so the arrows swap.
+    const rtl = getComputedStyle(root).direction === 'rtl';
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+
     // Arrow keys wrap, so the row has no dead end in either direction.
-    if (event.key === 'ArrowRight') next = current === last ? 0 : current + 1;
-    else if (event.key === 'ArrowLeft') next = current === 0 ? last : current - 1;
+    if (event.key === forward) next = current === last ? 0 : current + 1;
+    else if (event.key === backward) next = current === 0 ? last : current - 1;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = last;
     else return;
@@ -202,8 +225,8 @@ export function initTabs(root) {
 | Key | Result |
 | --- | --- |
 | `Tab` | Enters the row at the selected tab, then leaves the row entirely on the next press. |
-| `ArrowRight` | Selects and focuses the next tab, wrapping from last to first. |
-| `ArrowLeft` | Selects and focuses the previous tab, wrapping from first to last. |
+| `ArrowRight` | Selects and focuses the tab to the right, wrapping at the end of the row. In a left-to-right row that is the next tab; under `dir="rtl"` it is the previous one. |
+| `ArrowLeft` | Selects and focuses the tab to the left, wrapping at the end of the row. In a left-to-right row that is the previous tab; under `dir="rtl"` it is the next one. |
 | `Home` | Selects and focuses the first tab. |
 | `End` | Selects and focuses the last tab. |
 | `Enter` / `Space` | Selects the focused tab. Already selected by arrow navigation, so this only matters after a pointer interaction. |

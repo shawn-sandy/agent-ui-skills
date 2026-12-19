@@ -126,3 +126,95 @@ test('1.4.3 Contrast (Minimum): selected and unselected tabs both pass', async (
   const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   expect(results.violations.map((v) => v.nodes.map((n) => n.html))).toEqual([]);
 });
+
+/** Set `dir="rtl"` on the element the selector names, before any key is pressed. */
+const setRtl = (page: import('@playwright/test').Page, selector: string) =>
+  page.evaluate((sel) => document.querySelector(sel)!.setAttribute('dir', 'rtl'), selector);
+
+for (const [where, selector] of [
+  ['the tab root', '#settings-tabs'],
+  ['the html element', 'html'],
+] as const) {
+  test(`2.1.1 Keyboard: arrow keys follow reading direction with dir="rtl" on ${where}`, async ({
+    page,
+  }) => {
+    await setRtl(page, selector);
+
+    // In RTL the row runs right to left, so the next tab in DOM order sits on the left.
+    const profile = await page.locator('#tab-profile').boundingBox();
+    const billing = await page.locator('#tab-billing').boundingBox();
+    expect(billing!.x).toBeLessThan(profile!.x);
+
+    await page.locator('#tab-billing').focus();
+
+    // ArrowRight moves to the tab on the right: the previous one in DOM order.
+    await page.keyboard.press('ArrowRight');
+    expect(await activeId(page)).toBe('tab-profile');
+    await expect(page.locator('#panel-profile')).toBeVisible();
+
+    // ...and wraps from the rightmost tab to the leftmost.
+    await page.keyboard.press('ArrowRight');
+    expect(await activeId(page)).toBe('tab-notifications');
+
+    // ArrowLeft moves to the tab on the left: the next one in DOM order, wrapping.
+    await page.keyboard.press('ArrowLeft');
+    expect(await activeId(page)).toBe('tab-profile');
+    await page.keyboard.press('ArrowLeft');
+    expect(await activeId(page)).toBe('tab-billing');
+  });
+}
+
+test('2.1.1 Keyboard: a tab set nested in a panel stays independent of the outer set', async ({
+  page,
+}) => {
+  // Replace the outer set with a listener-free clone, nest a second set in its first
+  // panel, then initialize both the way the demo does, outer first.
+  await page.evaluate(() => {
+    const original = document.getElementById('settings-tabs')!;
+    const outer = original.cloneNode(true) as HTMLElement;
+    original.replaceWith(outer);
+    document.getElementById('panel-profile')!.insertAdjacentHTML(
+      'beforeend',
+      `<div class="auk-tabs" id="inner-tabs">
+        <div class="auk-tabs-list" data-part="tablist" role="tablist" aria-label="Profile parts">
+          <button class="auk-tab" type="button" role="tab" id="tab-inner-a"
+                  aria-controls="panel-inner-a" aria-selected="true" tabindex="0">A</button>
+          <button class="auk-tab" type="button" role="tab" id="tab-inner-b"
+                  aria-controls="panel-inner-b" aria-selected="false" tabindex="-1">B</button>
+        </div>
+        <div class="auk-tabpanel" role="tabpanel" id="panel-inner-a"
+             aria-labelledby="tab-inner-a" tabindex="0"><p>Inner A.</p></div>
+        <div class="auk-tabpanel" role="tabpanel" id="panel-inner-b"
+             aria-labelledby="tab-inner-b" tabindex="0" hidden><p>Inner B.</p></div>
+      </div>`,
+    );
+    const init = (window as unknown as { initTabs: (el: Element) => void }).initTabs;
+    init(outer);
+    init(document.getElementById('inner-tabs')!);
+  });
+
+  // Arrowing through the outer row visits only the three outer tabs.
+  await page.locator('#tab-profile').focus();
+  const visited: Array<string | null> = [];
+  for (let i = 0; i < 3; i += 1) {
+    await page.keyboard.press('ArrowRight');
+    visited.push(await activeId(page));
+  }
+  expect(visited).toEqual(['tab-billing', 'tab-notifications', 'tab-profile']);
+
+  // Selecting outer tabs leaves the inner set's state untouched.
+  await page.locator('#tab-billing').click();
+  await page.locator('#tab-profile').click();
+  await expect(page.locator('#tab-inner-a')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#tab-inner-a')).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('#panel-inner-a')).toBeVisible();
+  await expect(page.locator('#panel-inner-b')).toBeHidden();
+
+  // The inner set still works on its own and does not move the outer selection.
+  await page.locator('#tab-inner-a').focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await activeId(page)).toBe('tab-inner-b');
+  await expect(page.locator('#panel-inner-b')).toBeVisible();
+  await expect(page.locator('#tab-profile')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-profile')).toBeVisible();
+});

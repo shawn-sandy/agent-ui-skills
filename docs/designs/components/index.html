@@ -1046,15 +1046,23 @@ function initPopover(popover) {
 /**
  * Wire a tab set for roving-tabindex keyboard navigation.
  *
- * Reads its structure from ARIA, not from classes: tabs are `[role="tab"]` inside
- * the root, and each tab's panel is the element its `aria-controls` names. The
- * markup is expected to start in a valid state; this keeps it valid.
+ * Reads its structure from ARIA, not from classes: tabs are the `[role="tab"]`
+ * elements of the root's own `[role="tablist"]`, and each tab's panel is the element
+ * its `aria-controls` names. The markup is expected to start in a valid state; this
+ * keeps it valid.
  *
  * @param {HTMLElement} root - the element wrapping the tablist and its panels
  * @returns {() => void} teardown that removes every listener this added
  */
 function initTabs(root) {
-  const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+  // Only the root's own tablist, and only tabs whose nearest tablist is that one: a
+  // tab set nested inside a panel has tabs of its own, and they belong to it.
+  const tablist = root.querySelector('[role="tablist"]');
+  const tabs = tablist
+    ? Array.from(tablist.querySelectorAll('[role="tab"]')).filter(
+        (tab) => tab.closest('[role="tablist"]') === tablist,
+      )
+    : [];
   if (tabs.length === 0) throw new Error('initTabs found no [role="tab"] inside the root');
 
   // getElementById, not querySelector('#' + id): ids are document-unique, and an id
@@ -1084,9 +1092,15 @@ function initTabs(root) {
     const last = tabs.length - 1;
     let next = null;
 
+    // Read at keydown, not at init, so a direction set or changed later still holds.
+    // In a right-to-left row the next tab sits on the left, so the arrows swap.
+    const rtl = getComputedStyle(root).direction === 'rtl';
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+
     // Arrow keys wrap, so the row has no dead end in either direction.
-    if (event.key === 'ArrowRight') next = current === last ? 0 : current + 1;
-    else if (event.key === 'ArrowLeft') next = current === 0 ? last : current - 1;
+    if (event.key === forward) next = current === last ? 0 : current + 1;
+    else if (event.key === backward) next = current === 0 ? last : current - 1;
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = last;
     else return;

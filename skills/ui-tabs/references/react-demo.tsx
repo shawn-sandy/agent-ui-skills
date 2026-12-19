@@ -58,8 +58,13 @@ export function AukTabs({
       const last = tabs.length - 1;
       let next: number | null = null;
 
-      if (event.key === 'ArrowRight') next = index === last ? 0 : index + 1;
-      else if (event.key === 'ArrowLeft') next = index === 0 ? last : index - 1;
+      // In a right-to-left row the next tab sits on the left, so the arrows swap.
+      const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+      const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
+
+      if (event.key === forward) next = index === last ? 0 : index + 1;
+      else if (event.key === backward) next = index === 0 ? last : index - 1;
       else if (event.key === 'Home') next = 0;
       else if (event.key === 'End') next = last;
       else return;
