@@ -8,7 +8,8 @@ vendors.
 Failures are recorded here rather than fixed silently. Every version, count and result
 below was printed by a command run on that date; nothing is carried over from the
 0.2.0 record this page replaces. Each scenario was run once, so a result here is one
-observation, not a rate. `docs/evaluations.md` holds the repeated measurements.
+observation, not a rate. `docs/evaluations.md` holds the wider sweep: every scenario,
+three models, two session shapes.
 
 ## Tool versions
 
