@@ -1,0 +1,12 @@
+{
+  "stack": "demo",
+  "built": "the repository's own skills/<skill>/references/demo.html, opened from disk",
+  "pages": {
+    "ui-box": { "path": "/ui-box/references/demo.html" },
+    "ui-button": { "path": "/ui-button/references/demo.html", "unavailable": "#unavailableSubmit", "field": "#email", "count": "#log" },
+    "ui-alert": { "path": "/ui-alert/references/demo.html", "trigger": "button[data-fill=\"error\"]" },
+    "ui-dialog": { "path": "/ui-dialog/references/demo.html" },
+    "ui-tabs": { "path": "/ui-tabs/references/demo.html" },
+    "ui-popover": { "path": "/ui-popover/references/demo.html", "behind": "#page-link", "focusOnOpen": true }
+  }
+}
