@@ -1,6 +1,6 @@
 ---
 name: ui-video-feed
-description: Video feed workflow - builds a latest-videos section from a playlist, channel or account, played in a modal player. Use when a site should list recent videos from YouTube or another platform. Not for one embed.
+description: Video feed workflow - builds a latest-videos section from a playlist, channel or account, played in a modal player. For recent videos from YouTube or another platform. Not for one embed.
 license: MIT
 metadata:
   kind: workflow
@@ -61,8 +61,9 @@ assumptions made.
 ## Non-negotiable
 
 - Keep the source's own order. Never re-sort by date.
-- A card holds a cover image, never an embedded player. The player is created when the
-  dialog opens and removed when it closes, so only one video ever plays.
+- A card holds a cover image, never an embedded player. The player's frame is created
+  on the cover's click, before the dialog opens, with autoplay and fullscreen allowed,
+  and removed when it closes, so one click plays and only one video ever plays.
 - Without script, every cover is a plain link to the video on its platform.
 - Every id is validated before it goes into any address, and titles render as text.
 - Keys and tokens stay on the server or in a CI secret, never in the page or a log.
