@@ -17,14 +17,14 @@ falls all the way back to the literal by design.
 
 ## Scope
 
-The mapping covers the 69 brand-bearing properties: 57 colours, 7 corner radii and 5
-font families. The other 68 properties - every width, size, gap, padding, offset,
+The mapping covers the 61 brand-bearing properties: 51 colours, 5 corner radii and 5
+font families. The other 62 properties - every width, size, gap, padding, offset,
 duration, weight, line height, font size, brightness and placement - keep their
 shipped literals. They are what `tests/e2e/` measures: minimum target sizes, focus
 offsets and reduced-motion timing. A theme that moved them would move the
 measurements too, so the emitted block never names one.
 
-The 69 properties are grouped into the 23 roles of the mapping table below, and the
+The 61 properties are grouped into the 23 roles of the mapping table below, and the
 skill binds roles, never properties. `auk-roles.css` is generated from the same
 table and the component references by the repository's `scripts/build-tokens.mjs`,
 beside `auk.tokens.json`, a Design Tokens Community Group (DTCG) file in which each
@@ -118,7 +118,7 @@ Source 3, the stylesheet sources:
 
 ## Mapping table
 
-Twenty-three roles onto 69 properties. The fallback column is the literal each
+Twenty-three roles onto 61 properties. The fallback column is the literal each
 component reference ships, so a role the project never binds looks exactly as it did
 before the theme.
 
@@ -126,9 +126,9 @@ before the theme.
 | --- | --- | --- | --- |
 | primary | Brand action colour | `--auk-button-bg`, `--auk-button-border-color`, `--auk-tabs-selected-tab-color`, `--auk-tabs-selected-tab-border-block-end-color` | `#1a56db`; button border `transparent` |
 | on-primary | Text on primary | `--auk-button-color`, `--auk-button-destructive-color` | `#ffffff` |
-| text | Body text | `--auk-box-color`, `--auk-button-secondary-color`, `--auk-dialog-color`, `--auk-dialog-body-color`, `--auk-dialog-close-color`, `--auk-popover-color`, `--auk-popover-body-color`, `--auk-popover-close-color`, `--auk-tabs-color`, `--auk-tabs-tab-color` | `#111827` (dialog, popover, tabs); `#1f2937` (box, secondary button, close controls); `#374151` (dialog and popover body, unselected tab) |
-| surface | Card and page background | `--auk-box-bg`, `--auk-button-secondary-bg`, `--auk-dialog-bg`, `--auk-dialog-close-bg`, `--auk-popover-bg`, `--auk-popover-close-bg`, `--auk-tabs-tab-bg` | `#ffffff`; close controls and tab `transparent` |
-| border | Default border | `--auk-box-border-color`, `--auk-button-secondary-border-color`, `--auk-dialog-border-color`, `--auk-dialog-close-border-color`, `--auk-popover-border-color`, `--auk-popover-close-border-color`, `--auk-tabs-border-color` | `#d1d5db` (dialog, popover, tabs); `#6b7280` (secondary button); `transparent` (box, close controls) |
+| text | Body text | `--auk-box-color`, `--auk-button-secondary-color`, `--auk-dialog-color`, `--auk-dialog-body-color`, `--auk-popover-color`, `--auk-popover-body-color`, `--auk-tabs-color`, `--auk-tabs-tab-color` | `#111827` (dialog, popover, tabs); `#1f2937` (box, secondary button); `#374151` (dialog and popover body, unselected tab) |
+| surface | Card and page background | `--auk-box-bg`, `--auk-button-secondary-bg`, `--auk-dialog-bg`, `--auk-popover-bg`, `--auk-tabs-tab-bg` | `#ffffff`; tab `transparent` |
+| border | Default border | `--auk-box-border-color`, `--auk-button-secondary-border-color`, `--auk-dialog-border-color`, `--auk-popover-border-color`, `--auk-tabs-border-color` | `#d1d5db` (dialog, popover, tabs); `#6b7280` (secondary button); `transparent` (box) |
 | divider | Hairline inside a surface | `--auk-dialog-divider-color`, `--auk-popover-divider-color` | `#e5e7eb` |
 | focus | Focus ring | `--auk-button-focus-color`, `--auk-dialog-focus-color`, `--auk-popover-focus-color`, `--auk-tabs-focus-color` | `#111827` |
 | info | Default alert text and border | `--auk-alert-color`, `--auk-alert-border-color` | `#1e3a8a` |
@@ -145,7 +145,7 @@ before the theme.
 | on-inverse | Text on an inverted box | `--auk-box-invert-color` | `#f9fafb` |
 | overlay | Dialog backdrop | `--auk-dialog-backdrop-bg` | `rgba(17, 24, 39, 0.6)` |
 | shadow | Floating surface shadow | `--auk-popover-box-shadow` | `0 10px 25px rgba(17, 24, 39, 0.18)` |
-| radius | Corner radius | `--auk-alert-radius`, `--auk-box-radius`, `--auk-button-radius`, `--auk-dialog-radius`, `--auk-dialog-close-radius`, `--auk-popover-radius`, `--auk-popover-close-radius` | `0.375rem`; dialog and popover `0.5rem` |
+| radius | Corner radius | `--auk-alert-radius`, `--auk-box-radius`, `--auk-button-radius`, `--auk-dialog-radius`, `--auk-popover-radius` | `0.375rem`; dialog and popover `0.5rem` |
 | font | Type family | `--auk-alert-font-family`, `--auk-button-font-family`, `--auk-dialog-font-family`, `--auk-popover-font-family`, `--auk-tabs-font-family` | `inherit` |
 
 A role binds every property in its row to the same value, including the properties
@@ -327,7 +327,7 @@ brand; with them it themes that subtree and nothing above it.
 One trade, stated so the project can decline it. Figma's own guidance is that a
 semantic variable aliases a primitive, never another semantic. A role is a semantic
 and a project's token usually is too, so the chain bends that rule to make a brand
-23 bindings instead of 69. A project that wants to keep the rule binds the component
+23 bindings instead of 61. A project that wants to keep the rule binds the component
 properties directly instead, one line per property from the repository's
 `docs/properties.md`, and does not copy the roles file.
 
@@ -360,7 +360,7 @@ stylesheet that declares the tokens:
 }
 ```
 
-Eight lines, where the same project once needed 69. Nothing in the block names an
+Eight lines, where the same project once needed 61. Nothing in the block names an
 alert colour, the muted control, the inverse box or the focus ring: the project has
 no token for them, so they keep their shipped literals through the chain. `on-primary`
 is not bound either, so the shipped white stays over the project's primary and the

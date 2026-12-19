@@ -52,6 +52,9 @@ assumptions made.
    each id with the platform's own rule.
 5. Build the cards and the player in the project's stack. The player is `ui-dialog`:
    read `skills/ui-dialog/references/ui-dialog.md` rather than writing a new modal.
+   Where the project has the auk dialog or `ui-button`, use them for the player and
+   its Close; where it does not, follow the dialog reference in plain HTML and say so.
+   Name in the reply any auk component the build skipped.
 6. In a component-based project, follow `ui-compose`: props from the contract table,
    split only on structure, compose sibling auk components, render alone.
 7. Bind colour, type, spacing and radius to the project's tokens. When auk components

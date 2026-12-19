@@ -27,8 +27,9 @@ arrives with `showModal()`. What the markup adds is a name and a set of hooks.
         aria-describedby="confirm-delete-body">
   <div data-part="header">
     <h2 id="confirm-delete-title">Delete this account?</h2>
-    <button class="auk-dialog-close" type="button" data-dialog-close aria-label="Close dialog">
-      <span aria-hidden="true">&times;</span>
+    <button class="auk-button" type="button" data-variant="secondary" data-icon-only
+            data-part="close" data-dialog-close aria-label="Close dialog">
+      <span data-part="icon" aria-hidden="true">&times;</span>
     </button>
   </div>
 
@@ -134,20 +135,11 @@ script involved.
     border-block-start: var(--auk-dialog-divider-width, 1px) solid var(--auk-dialog-divider-color, #e5e7eb);
   }
 
-  .auk-dialog-close {
+  .auk-dialog [data-part="close"] {
     flex: none;
-    min-inline-size: var(--auk-dialog-close-size, 2.75rem);
-    min-block-size: var(--auk-dialog-close-size, 2.75rem);
-    border: var(--auk-dialog-close-border-width, 1px) solid var(--auk-dialog-close-border-color, transparent);
-    border-radius: var(--auk-dialog-close-radius, 0.375rem);
-    font-family: var(--auk-dialog-font-family, inherit);
-    font-size: var(--auk-dialog-close-font-size, 1.25rem);
-    color: var(--auk-dialog-close-color, #1f2937);
-    background-color: var(--auk-dialog-close-bg, transparent);
-    cursor: pointer;
   }
 
-  .auk-dialog-close:focus-visible,
+  .auk-dialog [data-part="close"]:focus-visible,
   .auk-dialog [data-part="footer"] .auk-button:focus-visible {
     outline: var(--auk-dialog-focus-width, 3px) solid var(--auk-dialog-focus-color, #111827);
     outline-offset: var(--auk-dialog-focus-offset, 2px);

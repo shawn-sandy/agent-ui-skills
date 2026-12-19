@@ -8,7 +8,7 @@
  * estimated: axe judges text contrast, and the focus ring's contrast is computed from
  * the colours the page actually paints.
  *
- * The roles file sets every one of the 69 brand-bearing properties and none of the
+ * The roles file sets every one of the 61 brand-bearing properties and none of the
  * shipped values, so a component that quietly read a literal instead of its property
  * would show up as an unchanged colour. The role values were chosen so that axe passes
  * them; the assertions below are what say it does.

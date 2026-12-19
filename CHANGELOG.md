@@ -6,6 +6,19 @@ All notable changes to auk are recorded here. The format follows
 [stability contract](docs/component-spec.md#10-stability-contract). Before 1.0.0, a
 minor release may still change the public surface.
 
+## Unreleased
+
+### Changed
+
+- Components build with the auk components the project already has. A skill that
+  contains another auk component names it and reuses it; without it, the build writes
+  plain HTML and says so, and it flags any existing component it left out. This
+  replaces the compose skill's rule of building a missing sibling first.
+- `ui-dialog` and `ui-popover`: the header close is an icon-only auk button carrying
+  `data-part="close"`. The `auk-dialog-close` class and the `--auk-dialog-close-*` and
+  `--auk-popover-close-*` properties are removed; theme the close through
+  `--auk-button-*`.
+
 ## 0.1.0 - 2026-12-19
 
 ### Changed

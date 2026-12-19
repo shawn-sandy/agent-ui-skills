@@ -216,20 +216,11 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
     border-block-start: var(--auk-dialog-divider-width, 1px) solid var(--auk-dialog-divider-color, #e5e7eb);
   }
 
-  .auk-dialog-close {
+  .auk-dialog [data-part="close"] {
     flex: none;
-    min-inline-size: var(--auk-dialog-close-size, 2.75rem);
-    min-block-size: var(--auk-dialog-close-size, 2.75rem);
-    border: var(--auk-dialog-close-border-width, 1px) solid var(--auk-dialog-close-border-color, transparent);
-    border-radius: var(--auk-dialog-close-radius, 0.375rem);
-    font-family: var(--auk-dialog-font-family, inherit);
-    font-size: var(--auk-dialog-close-font-size, 1.25rem);
-    color: var(--auk-dialog-close-color, #1f2937);
-    background-color: var(--auk-dialog-close-bg, transparent);
-    cursor: pointer;
   }
 
-  .auk-dialog-close:focus-visible,
+  .auk-dialog [data-part="close"]:focus-visible,
   .auk-dialog [data-part="footer"] .auk-button:focus-visible {
     outline: var(--auk-dialog-focus-width, 3px) solid var(--auk-dialog-focus-color, #111827);
     outline-offset: var(--auk-dialog-focus-offset, 2px);
@@ -320,15 +311,6 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 
   .auk-popover [data-part="close"] {
     flex: none;
-    min-inline-size: var(--auk-popover-close-size, 2.75rem);
-    min-block-size: var(--auk-popover-close-size, 2.75rem);
-    border: var(--auk-popover-close-border-width, 1px) solid var(--auk-popover-close-border-color, transparent);
-    border-radius: var(--auk-popover-close-radius, 0.375rem);
-    font-family: var(--auk-popover-font-family, inherit);
-    font-size: var(--auk-popover-close-font-size, 1.25rem);
-    color: var(--auk-popover-close-color, #1f2937);
-    background-color: var(--auk-popover-close-bg, transparent);
-    cursor: pointer;
   }
 
   .auk-popover [data-part="close"]:focus-visible,
@@ -403,25 +385,19 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
     --auk-button-secondary-color: var(--auk-role-text);
     --auk-dialog-color: var(--auk-role-text);
     --auk-dialog-body-color: var(--auk-role-text);
-    --auk-dialog-close-color: var(--auk-role-text);
     --auk-popover-color: var(--auk-role-text);
     --auk-popover-body-color: var(--auk-role-text);
-    --auk-popover-close-color: var(--auk-role-text);
     --auk-tabs-color: var(--auk-role-text);
     --auk-tabs-tab-color: var(--auk-role-text);
     --auk-box-bg: var(--auk-role-surface);
     --auk-button-secondary-bg: var(--auk-role-surface);
     --auk-dialog-bg: var(--auk-role-surface);
-    --auk-dialog-close-bg: var(--auk-role-surface);
     --auk-popover-bg: var(--auk-role-surface);
-    --auk-popover-close-bg: var(--auk-role-surface);
     --auk-tabs-tab-bg: var(--auk-role-surface);
     --auk-box-border-color: var(--auk-role-border);
     --auk-button-secondary-border-color: var(--auk-role-border);
     --auk-dialog-border-color: var(--auk-role-border);
-    --auk-dialog-close-border-color: var(--auk-role-border);
     --auk-popover-border-color: var(--auk-role-border);
-    --auk-popover-close-border-color: var(--auk-role-border);
     --auk-tabs-border-color: var(--auk-role-border);
     --auk-dialog-divider-color: var(--auk-role-divider);
     --auk-popover-divider-color: var(--auk-role-divider);
@@ -454,9 +430,7 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
     --auk-box-radius: var(--auk-role-radius);
     --auk-button-radius: var(--auk-role-radius);
     --auk-dialog-radius: var(--auk-role-radius);
-    --auk-dialog-close-radius: var(--auk-role-radius);
     --auk-popover-radius: var(--auk-role-radius);
-    --auk-popover-close-radius: var(--auk-role-radius);
     --auk-alert-font-family: var(--auk-role-font);
     --auk-button-font-family: var(--auk-role-font);
     --auk-dialog-font-family: var(--auk-role-font);
@@ -688,8 +662,9 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
         aria-describedby="confirm-delete-body">
   <div data-part="header">
     <h2 id="confirm-delete-title">Delete this account?</h2>
-    <button class="auk-dialog-close" type="button" data-dialog-close aria-label="Close dialog">
-      <span aria-hidden="true">&times;</span>
+    <button class="auk-button" type="button" data-variant="secondary" data-icon-only
+            data-part="close" data-dialog-close aria-label="Close dialog">
+      <span data-part="icon" aria-hidden="true">&times;</span>
     </button>
   </div>
 
@@ -714,7 +689,7 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <tr><td>part</td><td>title</td><td><code>&lt;h2&gt;</code></td><td><code>Title</code></td></tr>
 <tr><td>part</td><td>body</td><td><code>data-part=&quot;body&quot;</code></td><td><code>Body</code></td></tr>
 <tr><td>part</td><td>footer</td><td><code>data-part=&quot;footer&quot;</code></td><td><code>Footer</code></td></tr>
-<tr><td>part</td><td>close</td><td><code>class=&quot;auk-dialog-close&quot;</code></td><td><code>Close</code></td></tr>
+<tr><td>part</td><td>close</td><td><code>data-part=&quot;close&quot;</code></td><td><code>Close</code></td></tr>
 <tr><td>part</td><td>backdrop</td><td><code>::backdrop</code></td><td><code>Backdrop</code></td></tr>
 <tr><td>state</td><td>default</td><td>no attribute</td><td><code>State=Default</code></td></tr>
 <tr><td>state</td><td>focus</td><td><code>:focus-visible</code></td><td><code>State=Focus</code></td></tr></tbody>
@@ -739,13 +714,6 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <tr><td><code>--auk-dialog-title-line-height</code></td><td>measured</td><td></td><td><code>1.4</code></td></tr>
 <tr><td><code>--auk-dialog-body-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#374151</code></td></tr>
 <tr><td><code>--auk-dialog-line-height</code></td><td>measured</td><td></td><td><code>1.5</code></td></tr>
-<tr><td><code>--auk-dialog-close-size</code></td><td>measured</td><td></td><td><code>2.75rem</code></td></tr>
-<tr><td><code>--auk-dialog-close-border-width</code></td><td>measured</td><td></td><td><code>1px</code></td></tr>
-<tr><td><code>--auk-dialog-close-border-color</code></td><td>brand</td><td><code>--auk-role-border</code></td><td><code>transparent</code></td></tr>
-<tr><td><code>--auk-dialog-close-radius</code></td><td>brand</td><td><code>--auk-role-radius</code></td><td><code>0.375rem</code></td></tr>
-<tr><td><code>--auk-dialog-close-font-size</code></td><td>measured</td><td></td><td><code>1.25rem</code></td></tr>
-<tr><td><code>--auk-dialog-close-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#1f2937</code></td></tr>
-<tr><td><code>--auk-dialog-close-bg</code></td><td>brand</td><td><code>--auk-role-surface</code></td><td><code>transparent</code></td></tr>
 <tr><td><code>--auk-dialog-focus-width</code></td><td>measured</td><td></td><td><code>3px</code></td></tr>
 <tr><td><code>--auk-dialog-focus-color</code></td><td>brand</td><td><code>--auk-role-focus</code></td><td><code>#111827</code></td></tr>
 <tr><td><code>--auk-dialog-focus-offset</code></td><td>measured</td><td></td><td><code>2px</code></td></tr></tbody>
@@ -779,9 +747,10 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
      role="group" aria-labelledby="notes-popover-title">
   <div data-part="header">
     <h2 data-part="title" id="notes-popover-title">What changed</h2>
-    <button data-part="close" type="button" popovertarget="notes-popover"
-            popovertargetaction="hide" aria-label="Close release notes">
-      <span aria-hidden="true">&#215;</span>
+    <button class="auk-button" type="button" data-variant="secondary" data-icon-only
+            data-part="close" popovertarget="notes-popover" popovertargetaction="hide"
+            aria-label="Close release notes">
+      <span data-part="icon" aria-hidden="true">&#215;</span>
     </button>
   </div>
   <div data-part="body">
@@ -824,13 +793,6 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <tr><td><code>--auk-popover-title-line-height</code></td><td>measured</td><td></td><td><code>1.4</code></td></tr>
 <tr><td><code>--auk-popover-body-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#374151</code></td></tr>
 <tr><td><code>--auk-popover-line-height</code></td><td>measured</td><td></td><td><code>1.5</code></td></tr>
-<tr><td><code>--auk-popover-close-size</code></td><td>measured</td><td></td><td><code>2.75rem</code></td></tr>
-<tr><td><code>--auk-popover-close-border-width</code></td><td>measured</td><td></td><td><code>1px</code></td></tr>
-<tr><td><code>--auk-popover-close-border-color</code></td><td>brand</td><td><code>--auk-role-border</code></td><td><code>transparent</code></td></tr>
-<tr><td><code>--auk-popover-close-radius</code></td><td>brand</td><td><code>--auk-role-radius</code></td><td><code>0.375rem</code></td></tr>
-<tr><td><code>--auk-popover-close-font-size</code></td><td>measured</td><td></td><td><code>1.25rem</code></td></tr>
-<tr><td><code>--auk-popover-close-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#1f2937</code></td></tr>
-<tr><td><code>--auk-popover-close-bg</code></td><td>brand</td><td><code>--auk-role-surface</code></td><td><code>transparent</code></td></tr>
 <tr><td><code>--auk-popover-focus-width</code></td><td>measured</td><td></td><td><code>3px</code></td></tr>
 <tr><td><code>--auk-popover-focus-color</code></td><td>brand</td><td><code>--auk-role-focus</code></td><td><code>#111827</code></td></tr>
 <tr><td><code>--auk-popover-focus-offset</code></td><td>measured</td><td></td><td><code>2px</code></td></tr></tbody>

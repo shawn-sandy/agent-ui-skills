@@ -58,6 +58,8 @@ request already maps cleanly, proceed and state the mapping and any assumptions.
 - A prop that changes which parts render is a variant component, not a flag. A prop
   that only writes `data-variant` or a class stays a prop.
 - A sibling auk component the project already owns is composed, never re-typed.
+  One the project lacks is plain HTML, not built first. The reply flags any owned
+  sibling a build left out.
 - The emitted component renders with no app-level import. A story harness is used
   when present and never installed.
 - The root class, every `data-part` and every attribute the contract marks required

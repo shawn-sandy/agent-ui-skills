@@ -9,6 +9,12 @@ Thanks for helping. Set up the tools listed in
   skill. It wins over every other document, and section 10 says what counts as a
   breaking change.
 
+Components build with each other. A skill whose markup contains another auk component,
+such as a dialog's buttons, names that component's skill and reuses it when the
+project has it. Without it, the build writes plain HTML and says so, and it flags any
+existing component it left out. "Components inside a component" in the contract has
+the details.
+
 ## The gate
 
 ```

@@ -1,6 +1,6 @@
 # Custom properties
 
-Every `--auk-*` property the component references read - 137 across
+Every `--auk-*` property the component references read - 123 across
 6 components - with the literal fallback the browser uses when nobody sets it.
 Kind is `brand` for a colour, corner radius or type family, which `ui-theme` maps through
 the auk role layer, and `measured` for a size, spacing, duration or placement that
@@ -130,7 +130,7 @@ Reads roles: `var(--auk-role-primary)`, `var(--auk-role-on-primary)`, `var(--auk
 | part | title | `<h2>` | `Title` |
 | part | body | `data-part="body"` | `Body` |
 | part | footer | `data-part="footer"` | `Footer` |
-| part | close | `class="auk-dialog-close"` | `Close` |
+| part | close | `data-part="close"` | `Close` |
 | part | backdrop | `::backdrop` | `Backdrop` |
 | state | default | no attribute | `State=Default` |
 | state | focus | `:focus-visible` | `State=Focus` |
@@ -156,13 +156,6 @@ Reads roles: `var(--auk-role-text)`, `var(--auk-role-surface)`, `var(--auk-role-
 | `--auk-dialog-title-line-height` | `1.4` | measured |
 | `--auk-dialog-body-color` | `#374151` | brand |
 | `--auk-dialog-line-height` | `1.5` | measured |
-| `--auk-dialog-close-size` | `2.75rem` | measured |
-| `--auk-dialog-close-border-width` | `1px` | measured |
-| `--auk-dialog-close-border-color` | `transparent` | brand |
-| `--auk-dialog-close-radius` | `0.375rem` | brand |
-| `--auk-dialog-close-font-size` | `1.25rem` | measured |
-| `--auk-dialog-close-color` | `#1f2937` | brand |
-| `--auk-dialog-close-bg` | `transparent` | brand |
 | `--auk-dialog-focus-width` | `3px` | measured |
 | `--auk-dialog-focus-color` | `#111827` | brand |
 | `--auk-dialog-focus-offset` | `2px` | measured |
@@ -204,13 +197,6 @@ Reads roles: `var(--auk-role-text)`, `var(--auk-role-surface)`, `var(--auk-role-
 | `--auk-popover-title-line-height` | `1.4` | measured |
 | `--auk-popover-body-color` | `#374151` | brand |
 | `--auk-popover-line-height` | `1.5` | measured |
-| `--auk-popover-close-size` | `2.75rem` | measured |
-| `--auk-popover-close-border-width` | `1px` | measured |
-| `--auk-popover-close-border-color` | `transparent` | brand |
-| `--auk-popover-close-radius` | `0.375rem` | brand |
-| `--auk-popover-close-font-size` | `1.25rem` | measured |
-| `--auk-popover-close-color` | `#1f2937` | brand |
-| `--auk-popover-close-bg` | `transparent` | brand |
 | `--auk-popover-focus-width` | `3px` | measured |
 | `--auk-popover-focus-color` | `#111827` | brand |
 | `--auk-popover-focus-offset` | `2px` | measured |

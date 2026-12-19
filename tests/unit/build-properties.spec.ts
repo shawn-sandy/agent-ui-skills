@@ -29,12 +29,12 @@ describe('anatomy', () => {
     ]);
   });
 
-  it('dialog: title, close and backdrop are parts the Structure block addresses without data-part', () => {
+  it('dialog: title and backdrop are parts the Structure block addresses without data-part', () => {
     const { parts } = anatomy(reference('ui-dialog'));
-    expect(parts.filter((p) => !p.attribute).map((p) => p.name)).toEqual(['title', 'close', 'backdrop']);
+    expect(parts.filter((p) => !p.attribute).map((p) => p.name)).toEqual(['title', 'backdrop']);
     expect(parts.find((p) => p.name === 'header')).toEqual({ name: 'header', attribute: true, code: 'data-part="header"', figma: 'Header' });
     expect(parts.find((p) => p.name === 'title')).toMatchObject({ attribute: false, code: '<h2>' });
-    expect(parts.find((p) => p.name === 'close')).toMatchObject({ attribute: false, code: 'class="auk-dialog-close"' });
+    expect(parts.find((p) => p.name === 'close')).toMatchObject({ attribute: true, code: 'data-part="close"' });
     expect(parts.find((p) => p.name === 'backdrop')).toMatchObject({ attribute: false, code: '::backdrop' });
   });
 

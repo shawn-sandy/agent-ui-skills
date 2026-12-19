@@ -105,15 +105,19 @@ export function AukPopover({
           {title}
         </h2>
         {mode === 'manual' ? (
-          <button
-            data-part="close"
+          <AukButton
             type="button"
+            variant="secondary"
+            iconOnly
+            data-part="close"
             popoverTarget={id}
             popoverTargetAction="hide"
             aria-label={closeLabel}
           >
-            <span aria-hidden="true">&#215;</span>
-          </button>
+            <span data-part="icon" aria-hidden="true">
+              &#215;
+            </span>
+          </AukButton>
         ) : null}
       </div>
 

@@ -5,7 +5,7 @@ system to every component at once. Four facts make it a short job. Every visual 
 in a component is written as `var(--auk-<component>-<property>, <literal>)`, so a
 custom property set anywhere above the element changes it. Every component's shipped
 CSS sits inside one cascade layer named `auk`, so a plain rule written outside any
-layer beats it. Every brand-bearing property - the 69 colours, corner radii and font
+layer beats it. Every brand-bearing property - the 61 colours, corner radii and font
 families - chains through the generated `skills/ui-theme/references/auk-roles.css` to
 one of 23 semantic roles, so a brand is at most 23 lines. And the same roles ship as
 `skills/ui-theme/references/auk.tokens.json`, a DTCG 2025.10 token file, so a token
@@ -158,8 +158,9 @@ leaving the measured properties alone.
 | Focus ring contrast | 3:1 against the surface it is drawn over (1.4.11) | `tests/e2e/ui-theme.spec.ts` |
 | Button transition | `0s` under `prefers-reduced-motion: reduce` (2.3.3); it runs only inside the `no-preference` guard, recorded as `guard` on the token | `tests/e2e/ui-button.spec.ts` |
 
-The tab, dialog-close and popover-close target sizes are not asserted, so their tokens
-carry `floor: none` rather than a number nobody measured. Dimension roles - spacing
+The tab target size is not asserted, so its token carries `floor: none` rather than a
+number nobody measured. The dialog and popover closes are auk buttons, so they take the
+button's target size. Dimension roles - spacing
 steps, type sizes, target size, focus width as roles with these floors - are a
 follow-up plan; today the token file records the floors and `ui-theme` binds brand
 only.
@@ -205,8 +206,8 @@ component is known to meet. Change them and the guarantee goes with them:
 
 - Focus ring width and offset: `--auk-<component>-focus-width` and
   `--auk-<component>-focus-offset`.
-- Minimum target size: `--auk-button-min-size`, `--auk-tabs-tab-min-size`,
-  `--auk-dialog-close-size` and `--auk-popover-close-size`.
+- Minimum target size: `--auk-button-min-size`, which also sizes the dialog and
+  popover closes, and `--auk-tabs-tab-min-size`.
 - Motion: `--auk-button-transition-duration` runs only under
   `@media (prefers-reduced-motion: no-preference)`; a reader who asked for less motion
   gets none, and a theme must not put it back.
@@ -236,7 +237,7 @@ team on Penpot imports the same token file. Seven steps:
 6. One trade, so you can decline it: Figma's guidance is that a semantic variable
    aliases a primitive, never another semantic, and step 3 has a semantic role alias
    a semantic of yours. The alternative is to bind the component variables directly
-   to your primitives, 69 aliases instead of 23, and not to use the roles file.
+   to your primitives, 61 aliases instead of 23, and not to use the roles file.
 7. On an Organization or Enterprise plan with a published library, add a Code Connect
    template so Dev Mode shows the markup for a variant. The shape below was checked
    against https://developers.figma.com/docs/code-connect/html on 2026-09-04 and is
