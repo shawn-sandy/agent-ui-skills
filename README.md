@@ -41,9 +41,11 @@ that line, but the mapping itself lives in `ui-compose`.
 Both vendors load the tree and use it: see [docs/vendor-support.md](docs/vendor-support.md)
 for what actually happened, including what did not work.
 
-Supported versions: tested with Claude Code (CLI version not recorded) and with
-`codex-cli 0.145.0` on `gpt-5.5`, both against `agent-ui-skills` 0.2.0 and four of the
-nine skills; the other five have not had a vendor run yet. From 1.0.0 the public
+Supported versions: tested on 2026-12-19 against `auk` 0.1.0 and all nine skills,
+with Claude Code 2.1.353 on `claude-sonnet-5-5`, where all nine fired, and with
+`codex-cli 0.145.0` on `gpt-5.6-luna`, where six of nine used their auk skill with an
+overlapping plugin installed, and with it switched off, three of the other three did.
+From 1.0.0 the public
 surface follows the [stability contract](docs/component-spec.md#10-stability-contract);
 0.x may still change it, and [CHANGELOG.md](CHANGELOG.md) records each release.
 
