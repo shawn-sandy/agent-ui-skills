@@ -449,6 +449,8 @@ none is marked experimental.
   code built from the old reference no longer meets it.
 - **Minor** - a new skill, a new optional `data-*` attribute, variant, part or init
   option, or a new `--auk-*` property with a fallback, so that code built from the
-  previous reference keeps working unchanged.
+  previous reference keeps working unchanged. A changed shipped default, such as a
+  property's fallback value, is also minor, because a project that binds its own value
+  keeps it; every changed default is listed in CHANGELOG.md.
 - **Patch** - bug fixes that bring a reference back in line with its own contract,
   prose, test, demo and documentation changes.
