@@ -210,8 +210,10 @@ short version:
    bash scripts/check.sh
    ```
 
-3. Edit a component's reference, never its demo, then regenerate the demo with
-   `node scripts/build-demos.mjs`.
+3. Change a component's code in its reference, then regenerate the demo with
+   `node scripts/build-demos.mjs`. Never hand-edit the generated component regions of
+   a demo; the page around them (its markup, styling and wiring) is hand-written and
+   yours to edit.
 4. A new component needs its skill folder, a browser test in `tests/e2e/` for every
    WCAG criterion it claims, and at least three trigger scenarios in `evals/`.
    `/new-component` walks the whole running order in Claude Code.
