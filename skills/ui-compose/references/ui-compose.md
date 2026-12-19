@@ -92,6 +92,11 @@ Three refinements apply across the Props rules, and each is decided by the contr
   trigger's `popovertarget`, `popovertargetaction` and `aria-expanded` - is a prop
   of the component that owns that element, and that component is usually a composed
   button.
+- A native attribute the browser reads later must be written as an attribute. The
+  dialog and popover modules rely on `autofocus` being in the DOM when they open; a
+  framework that turns an autofocus prop into a focus call at mount writes no
+  attribute, and that call runs while the layer is still closed. Set such an
+  attribute on the element directly, for example from a ref.
 
 ## Rules
 
@@ -210,7 +215,8 @@ state.
   - `footer`: an optional `footer` slot. The actions inside it are composed
     buttons from the project's own button component, one carrying
     `data-dialog-close` and the native `autofocus`, never a hand-typed
-    `auk-button`.
+    `auk-button`. The `autofocus` attribute itself must reach the DOM, as the
+    native-attribute refinement above requires.
 - The opener is not a part of the dialog. `data-dialog-open="<id>"` is a required
   prop of whichever button opens it, so the opener is a composed button carrying
   that attribute with the dialog's `id`.

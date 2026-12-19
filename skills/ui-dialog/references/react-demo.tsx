@@ -4,6 +4,16 @@ import * as React from 'react';
 // material and is never executed.
 import { AukButton } from '../../ui-button/references/react-demo';
 
+/**
+ * Writes the native autofocus attribute. Client-side rendering turns the autoFocus prop
+ * into a focus() call at mount and never writes the attribute; at mount this dialog or
+ * popover is still closed, so that call does nothing, and showModal() or the popover
+ * then looks for an attribute that is not there.
+ */
+const nativeAutofocus = (el: HTMLElement | null) => {
+  el?.setAttribute('autofocus', '');
+};
+
 type FocusRef = { current: HTMLElement | null };
 
 export interface AukDialogProps
@@ -158,7 +168,7 @@ export function AukDialogDemo() {
               type="button"
               variant="secondary"
               data-dialog-close=""
-              autoFocus
+              ref={nativeAutofocus}
               onClick={() => setOpen(false)}
             >
               Keep account

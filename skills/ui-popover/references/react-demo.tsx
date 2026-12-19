@@ -5,6 +5,16 @@ import * as React from 'react';
 import { AukButton } from '../../ui-button/references/react-demo';
 
 /**
+ * Writes the native autofocus attribute. Client-side rendering turns the autoFocus prop
+ * into a focus() call at mount and never writes the attribute; at mount this dialog or
+ * popover is still closed, so that call does nothing, and showModal() or the popover
+ * then looks for an attribute that is not there.
+ */
+const nativeAutofocus = (el: HTMLElement | null) => {
+  el?.setAttribute('autofocus', '');
+};
+
+/**
  * React projection of the popover contract. This is an adapter reference for apps
  * that already use React - the canonical component is `ui-popover.md`, and the DOM
  * it produces here is identical to the Structure block there.
@@ -135,9 +145,10 @@ export function AukPopoverDemo() {
 
       <AukPopover id="filters-popover" title="Filter results">
         <p>An auto popover closes on Escape and on a click outside it.</p>
-        {/* autoFocus is the native attribute. The popover attribute alone does not
-            move focus in, and a scripted focus() call would lose :focus-visible. */}
-        <AukButton type="button" id="filters-apply" autoFocus>
+        {/* The native autofocus attribute, written by nativeAutofocus. The popover
+            attribute alone does not move focus in, and a scripted focus() call would
+            lose :focus-visible. */}
+        <AukButton type="button" id="filters-apply" ref={nativeAutofocus}>
           Apply
         </AukButton>
       </AukPopover>
