@@ -18,7 +18,7 @@ falls all the way back to the literal by design.
 ## Scope
 
 The mapping covers the 61 brand-bearing properties: 51 colours, 5 corner radii and 5
-font families. The other 62 properties - every width, size, gap, padding, offset,
+font families. The other 64 properties - every width, size, gap, padding, offset,
 duration, weight, line height, font size, brightness and placement - keep their
 shipped literals. They are what `tests/e2e/` measures: minimum target sizes, focus
 offsets and reduced-motion timing. A theme that moved them would move the

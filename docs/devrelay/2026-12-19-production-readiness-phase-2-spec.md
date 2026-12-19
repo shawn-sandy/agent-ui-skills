@@ -2,7 +2,7 @@
 
 Spec for the approved brief
 [2026-12-19-production-readiness-phase-2-brief.md](2026-12-19-production-readiness-phase-2-brief.md).
-Base: `main` 1c8d83a, auk 0.1.0. Status: approved by Shawn 2026-12-19.
+Base: `main` 1c8d83a, auk 0.1.0. Status: approved by Shawn on 2026-12-19.
 
 ## Locked decisions (Shawn, 2026-12-19)
 
