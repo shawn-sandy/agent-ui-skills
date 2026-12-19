@@ -110,6 +110,16 @@ test('2.5.8 Target Size (Minimum): the default size clears 24 by 24', async ({ p
   }
 });
 
+test('2.5.8 Target Size (Minimum): the default size keeps 44 by 44 when the root font is below 16px', async ({ page }) => {
+  // A bare 2.75rem is 27.5px at a 10px root font. The fallback holds a 44px floor.
+  await page.evaluate(() => (document.documentElement.style.fontSize = '10px'));
+  for (const id of ['primary', 'secondary', 'destructive', 'iconOnly']) {
+    const box = (await page.locator(`#${id}`).boundingBox())!;
+    expect(box.width, `${id} width`).toBeGreaterThanOrEqual(44);
+    expect(box.height, `${id} height`).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('2.3.3 Animation from Interactions: the hover transition is off when a reader asks for less motion', async ({ page }) => {
   // The floor auk.tokens.json records for --auk-button-transition-duration. The
   // reference keeps the transition inside the no-preference guard, so a reader who

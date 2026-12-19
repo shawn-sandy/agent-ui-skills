@@ -943,16 +943,14 @@
       },
       "min-size": {
         "$type": "dimension",
-        "$value": {
-          "value": 2.75,
-          "unit": "rem"
-        },
+        "$value": "max(44px, 2.75rem)",
         "$extensions": {
           "com.github.shawn-sandy.agent-ui-skills": {
             "css": "--auk-button-min-size",
             "component": "button",
             "kind": "measured",
-            "fallback": "2.75rem",
+            "fallback": "max(44px, 2.75rem)",
+            "raw": true,
             "floor": {
               "criterion": "2.5.8",
               "bound": "24px by 24px",
@@ -1563,16 +1561,14 @@
       },
       "close-size": {
         "$type": "dimension",
-        "$value": {
-          "value": 2.75,
-          "unit": "rem"
-        },
+        "$value": "max(44px, 2.75rem)",
         "$extensions": {
           "com.github.shawn-sandy.agent-ui-skills": {
             "css": "--auk-dialog-close-size",
             "component": "dialog",
             "kind": "measured",
-            "fallback": "2.75rem",
+            "fallback": "max(44px, 2.75rem)",
+            "raw": true,
             "floor": "none"
           }
         }
@@ -1929,16 +1925,14 @@
       },
       "close-size": {
         "$type": "dimension",
-        "$value": {
-          "value": 2.75,
-          "unit": "rem"
-        },
+        "$value": "max(44px, 2.75rem)",
         "$extensions": {
           "com.github.shawn-sandy.agent-ui-skills": {
             "css": "--auk-popover-close-size",
             "component": "popover",
             "kind": "measured",
-            "fallback": "2.75rem",
+            "fallback": "max(44px, 2.75rem)",
+            "raw": true,
             "floor": "none"
           }
         }

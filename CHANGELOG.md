@@ -19,6 +19,9 @@ minor release may still change the public surface.
   radius and font properties are removed; theme the close through `--auk-button-*`.
   `--auk-dialog-close-size` and `--auk-popover-close-size` now size only a close written
   as a plain button, in a project without the auk button.
+- `ui-button`, `ui-dialog` and `ui-popover`: the minimum target size falls back to
+  `max(44px, 2.75rem)`, so it stays at 44 by 44 pixels when the root font is below
+  16px. Dialog and popover now claim 2.5.8 Target Size (Minimum) for their close.
 
 ### Fixed
 

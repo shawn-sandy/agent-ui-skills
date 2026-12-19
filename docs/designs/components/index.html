@@ -106,8 +106,8 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
     align-items: center;
     justify-content: center;
     gap: var(--auk-button-gap, 0.5rem);
-    min-block-size: var(--auk-button-min-size, 2.75rem);
-    min-inline-size: var(--auk-button-min-size, 2.75rem);
+    min-block-size: var(--auk-button-min-size, max(44px, 2.75rem));
+    min-inline-size: var(--auk-button-min-size, max(44px, 2.75rem));
     padding-block: var(--auk-button-padding-block, 0.625rem);
     padding-inline: var(--auk-button-padding-inline, 1rem);
     border: var(--auk-button-border-width, 1px) solid var(--auk-button-border-color, transparent);
@@ -221,8 +221,8 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
   }
 
   .auk-dialog [data-part="close"]:not(.auk-button) {
-    min-inline-size: var(--auk-dialog-close-size, 2.75rem);
-    min-block-size: var(--auk-dialog-close-size, 2.75rem);
+    min-inline-size: var(--auk-dialog-close-size, max(44px, 2.75rem));
+    min-block-size: var(--auk-dialog-close-size, max(44px, 2.75rem));
   }
 
   .auk-dialog [data-part="close"]:focus-visible,
@@ -319,8 +319,8 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
   }
 
   .auk-popover [data-part="close"]:not(.auk-button) {
-    min-inline-size: var(--auk-popover-close-size, 2.75rem);
-    min-block-size: var(--auk-popover-close-size, 2.75rem);
+    min-inline-size: var(--auk-popover-close-size, max(44px, 2.75rem));
+    min-block-size: var(--auk-popover-close-size, max(44px, 2.75rem));
   }
 
   .auk-popover [data-part="close"]:focus-visible,
@@ -633,7 +633,7 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Property</th><th scope="col">Kind</th><th scope="col">Role</th><th scope="col">Fallback</th></tr></thead>
 <tbody><tr><td><code>--auk-button-gap</code></td><td>measured</td><td></td><td><code>0.5rem</code></td></tr>
-<tr><td><code>--auk-button-min-size</code></td><td>measured</td><td></td><td><code>2.75rem</code></td></tr>
+<tr><td><code>--auk-button-min-size</code></td><td>measured</td><td></td><td><code>max(44px, 2.75rem)</code></td></tr>
 <tr><td><code>--auk-button-padding-block</code></td><td>measured</td><td></td><td><code>0.625rem</code></td></tr>
 <tr><td><code>--auk-button-padding-inline</code></td><td>measured</td><td></td><td><code>1rem</code></td></tr>
 <tr><td><code>--auk-button-border-width</code></td><td>measured</td><td></td><td><code>1px</code></td></tr>
@@ -724,7 +724,7 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <tr><td><code>--auk-dialog-title-line-height</code></td><td>measured</td><td></td><td><code>1.4</code></td></tr>
 <tr><td><code>--auk-dialog-body-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#374151</code></td></tr>
 <tr><td><code>--auk-dialog-line-height</code></td><td>measured</td><td></td><td><code>1.5</code></td></tr>
-<tr><td><code>--auk-dialog-close-size</code></td><td>measured</td><td></td><td><code>2.75rem</code></td></tr>
+<tr><td><code>--auk-dialog-close-size</code></td><td>measured</td><td></td><td><code>max(44px, 2.75rem)</code></td></tr>
 <tr><td><code>--auk-dialog-focus-width</code></td><td>measured</td><td></td><td><code>3px</code></td></tr>
 <tr><td><code>--auk-dialog-focus-color</code></td><td>brand</td><td><code>--auk-role-focus</code></td><td><code>#111827</code></td></tr>
 <tr><td><code>--auk-dialog-focus-offset</code></td><td>measured</td><td></td><td><code>2px</code></td></tr></tbody>
@@ -804,7 +804,7 @@ th, td { text-align: left; padding: 0.375rem 0.5rem; border-block-end: 1px solid
 <tr><td><code>--auk-popover-title-line-height</code></td><td>measured</td><td></td><td><code>1.4</code></td></tr>
 <tr><td><code>--auk-popover-body-color</code></td><td>brand</td><td><code>--auk-role-text</code></td><td><code>#374151</code></td></tr>
 <tr><td><code>--auk-popover-line-height</code></td><td>measured</td><td></td><td><code>1.5</code></td></tr>
-<tr><td><code>--auk-popover-close-size</code></td><td>measured</td><td></td><td><code>2.75rem</code></td></tr>
+<tr><td><code>--auk-popover-close-size</code></td><td>measured</td><td></td><td><code>max(44px, 2.75rem)</code></td></tr>
 <tr><td><code>--auk-popover-focus-width</code></td><td>measured</td><td></td><td><code>3px</code></td></tr>
 <tr><td><code>--auk-popover-focus-color</code></td><td>brand</td><td><code>--auk-role-focus</code></td><td><code>#111827</code></td></tr>
 <tr><td><code>--auk-popover-focus-offset</code></td><td>measured</td><td></td><td><code>2px</code></td></tr></tbody>

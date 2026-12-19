@@ -59,8 +59,8 @@ on an ancestor for one region, or on the element itself for one instance.
     align-items: center;
     justify-content: center;
     gap: var(--auk-button-gap, 0.5rem);
-    min-block-size: var(--auk-button-min-size, 2.75rem);
-    min-inline-size: var(--auk-button-min-size, 2.75rem);
+    min-block-size: var(--auk-button-min-size, max(44px, 2.75rem));
+    min-inline-size: var(--auk-button-min-size, max(44px, 2.75rem));
     padding-block: var(--auk-button-padding-block, 0.625rem);
     padding-inline: var(--auk-button-padding-inline, 1rem);
     border: var(--auk-button-border-width, 1px) solid var(--auk-button-border-color, transparent);
@@ -174,8 +174,9 @@ ring is drawn for the unavailable state too, since that state is still focusable
 - **2.4.7 Focus Visible** — a non-zero `:focus-visible` outline, asserted from
   computed styles rather than from the stylesheet text.
 - **2.5.8 Target Size (Minimum)** — the default size measures at least 44 by 44 CSS
-  pixels, well above the 24 by 24 the criterion requires. Measured from the bounding
-  box in the browser suite.
+  pixels, well above the 24 by 24 the criterion requires, and keeps that floor when
+  the root font size is below 16px. Measured from the bounding box in the browser
+  suite.
 - **4.1.2 Name, Role, Value** — accessible name present on every button, including
   icon-only; role and disabled state exposed correctly.
 

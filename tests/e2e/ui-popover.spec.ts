@@ -324,13 +324,19 @@ test('4.1.2 Name, Role, Value: the manual popover close is an icon-only auk butt
   expect(await isOpen(page, 'notes-popover')).toBe(false);
 });
 
-test('a close written as a plain button, without the auk button, keeps a 44 by 44 target', async ({ page }) => {
-  // A project without the auk button builds the close as a native <button>. The popover
-  // then sizes it itself, so the fallback is not a smaller target than the button.
+test('2.5.8 Target Size (Minimum): the close keeps a 44 by 44 target, as an auk button or a plain one, at a small root font', async ({
+  page,
+}) => {
+  // A project without the auk button builds the close as a native <button>, which the
+  // popover sizes itself. Both floors hold when the root font is below 16px, where a
+  // bare 2.75rem would fall under 44px.
+  await page.evaluate(() => (document.documentElement.style.fontSize = '10px'));
   await page.locator('#notes-trigger').click();
   const close = page.locator('#notes-close');
-  await close.evaluate((el) => el.classList.remove('auk-button'));
-  const box = (await close.boundingBox())!;
-  expect(box.width).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeGreaterThanOrEqual(44);
+  for (const plain of [false, true]) {
+    if (plain) await close.evaluate((el) => el.classList.remove('auk-button'));
+    const box = (await close.boundingBox())!;
+    expect(box.width, plain ? 'plain close width' : 'auk-button close width').toBeGreaterThanOrEqual(44);
+    expect(box.height, plain ? 'plain close height' : 'auk-button close height').toBeGreaterThanOrEqual(44);
+  }
 });
