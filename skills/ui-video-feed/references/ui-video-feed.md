@@ -95,11 +95,31 @@ runs.
 - One small script, run on each opener's click before the dialog opens, sets the
   heading to the video's title and creates the embedded frame from its `embedUrl`.
   The frame gets a title that names the video.
+- Order matters. The script sets the heading and creates the frame first; only then
+  does the dialog open. A screen reader announces the dialog by its heading when it
+  opens, so a heading set afterwards announces the previous video's title, or none.
+  Listen for the click on the section itself rather than on each cover: the section
+  sits below the document, so on the way up the click reaches the feed script before
+  the dialog module's delegated opener, which listens on the document.
+- The frame is created on click, never preloaded and never present in the page before
+  a cover is chosen. Its address is the `embedUrl` with the platform's autoplay and
+  inline-playback parameters added to the query (`autoplay=1&playsinline=1` on
+  YouTube), so the one click that opens the dialog also starts the video.
+- The frame's `allow` attribute is
+  `autoplay; encrypted-media; picture-in-picture; fullscreen`, and it carries the
+  boolean `allowfullscreen` attribute. Without `allow` the browser blocks autoplay, so
+  the viewer has to press play a second time, and the platform's fullscreen button
+  stays disabled.
+- Covers rendered after the page loads, as a live call can do, open the player too.
+  The dialog module delegates opener clicks from the document, so a new cover with the
+  opener attribute works without calling `initDialog` again, and the section-level
+  listener above covers it for the same reason.
 - On the dialog's `close` event the script removes the frame. Close, Escape and a
   backdrop click all end there, so playback always stops and only one video ever
   plays.
-- The player is sized at the aspect ratio to fit the screen in both directions, and
-  the page behind it does not scroll.
+- The player is sized at the aspect ratio to fit the screen in both directions. The
+  page behind it does not scroll; the `ui-dialog` reference provides that rule, so the
+  feed adds none of its own.
 - No framework, carousel or player library is required.
 
 ## Security and privacy
@@ -123,12 +143,15 @@ Comments, likes, autoplay on page load, a carousel, search and pagination.
 2. Covers fill their cards at the chosen ratio, centred and never stretched, with no
    letterbox bars or blurred side panels. A test checks the platform's cover order for
    the chosen card shape, including an item with no ideal cover.
-3. A cover opens the dialog and plays. The page does not scroll behind it, and Close,
-   Escape and a backdrop click each close it and stop playback.
-4. Opening a second video never leaves the first one playing.
-5. A failing feed - an error, a bad source, a timeout, a missing key or an exhausted
+3. One click on a cover opens the dialog and starts the video, with no second press of
+   play, and the dialog is announced with that video's title. The page does not scroll
+   behind it, and Close, Escape and a backdrop click each close it and stop playback.
+4. The platform's fullscreen button works inside the player.
+5. A cover rendered after the page loaded opens the player like the first ones.
+6. Opening a second video never leaves the first one playing.
+7. A failing feed - an error, a bad source, a timeout, a missing key or an exhausted
    quota - never breaks the page: the last good list shows, or the section is left out
    when no backup exists yet.
-6. Automated tests cover the mapping and ordering, private and deleted items, id
+8. Automated tests cover the mapping and ordering, private and deleted items, id
    validation and the time-zone boundary. A live check on a preview deploy covers
-   covers, playback and closing at phone and desktop width.
+   covers, one-click playback, fullscreen and closing at phone and desktop width.

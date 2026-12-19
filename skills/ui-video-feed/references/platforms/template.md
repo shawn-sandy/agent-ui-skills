@@ -26,6 +26,14 @@ and how the platform marks private, deleted or unavailable items.
   embed host if the platform has one.
 - The address of the full source, for the section's closing link.
 
+## Autoplay and fullscreen
+
+The query parameters that make the embed start on the click that opens the dialog and
+play inline on phones, and what the platform needs in the frame's `allow` attribute
+(and whether it needs `allowfullscreen`) for autoplay and its fullscreen button to
+work. The frame is still created on click, never preloaded. End with the live check:
+one click plays, and fullscreen works.
+
 ## Covers
 
 The cover sources the platform offers, their shapes, and the order to try them for

@@ -36,6 +36,23 @@ to the last good list, or use a stored snapshot.
 - `embedUrl`: `https://www.youtube-nocookie.com/embed/<id>`.
 - Link to the full source: `https://www.youtube.com/playlist?list=<playlist id>`.
 
+## Autoplay and fullscreen
+
+The frame is created when a cover is clicked, never preloaded. Its address is the
+`embedUrl` with `autoplay=1&playsinline=1` added to the query:
+`https://www.youtube-nocookie.com/embed/<id>?autoplay=1&playsinline=1`. `autoplay=1`
+starts the video on the click that opened the dialog; `playsinline=1` keeps it in the
+dialog on phones instead of jumping to the system player.
+
+The frame's `allow` attribute is
+`autoplay; encrypted-media; picture-in-picture; fullscreen`, and it carries the boolean
+`allowfullscreen` attribute. Without `autoplay` in `allow` the browser blocks the start
+and the viewer presses play twice; without `fullscreen` the player's fullscreen button
+is disabled.
+
+Check it live: one click on a cover plays the video, and the player's fullscreen
+button enters and leaves fullscreen.
+
 ## Covers
 
 Every cover source below serves the uploaded thumbnail when there is one and YouTube's
