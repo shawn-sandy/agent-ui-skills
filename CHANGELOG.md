@@ -27,6 +27,8 @@ minor release may still change the public surface.
 
 - `ui-dialog`: the React example's `title` prop no longer clashes with the native
   `title` attribute's type.
+- The Claude plugin manifest no longer carries a `$schema` key, which plugin sync
+  reported as an unrecognized field.
 
 ## 0.1.0 - 2026-12-19
 
