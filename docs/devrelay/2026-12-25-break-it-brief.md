@@ -5,8 +5,8 @@ updated: 2026-12-25
 repo: shawn-sandy/auk
 priority: Medium
 difficulty: Medium
-artifact: https://claude.ai/artifact/8iPBZqLnmy8a1GLsZzhWQp
-published: ef8327a70161
+artifact: 3e7722ac-388a-4ef6-ac13-b27f66f36049
+published: 22ee6ac7e0b6
 ---
 
 # Implementation brief: Break It, see an accessibility problem in your own component
