@@ -1,12 +1,12 @@
 ---
-status: draft
+status: approved
 created: 2026-12-25
 updated: 2026-12-25
 repo: shawn-sandy/auk
 priority: Medium
 difficulty: Medium
 artifact: https://claude.ai/artifact/NeRWaNKkWXx1t56vMB4BsC
-published: 1d4ce4217a67
+published: ab915e0b06a0
 ---
 
 # Implementation brief: Auk theme switcher
@@ -26,6 +26,7 @@ published: 1d4ce4217a67
 **Constraints:**
 
 - The page works offline, with no framework or install, and passes Auk's portability check.
+- The build starts by copying the finished styles from Claude Design into Auk's component code, because the page is made from the code.
 - Page code is type-checked JavaScript.
 - Auk is public. It ships with only the one or two base design systems you choose to share; the rest stay on your private page.
 - Settings with no match stay on the default. The page never invents a color.
@@ -47,7 +48,7 @@ Before merging:
 **Acceptance criteria:**
 
 - [ ] `npm run check` passes, with a new test that fails when the page is out of date with the component code.
-- [ ] A browser test switches through every design system it ships with and finds each component's color, corners and font changed.
+- [ ] A browser test switches through every design system it ships with and finds that each setting it fills changes the components that use it, and that the rest stay on Auk's default.
 - [ ] A browser test finds a deliberately unreadable brand listed by the readability check.
 - [ ] With two brands side by side, the dialog, popovers and tabs on each side work by keyboard without affecting the other.
 - [ ] At 375 pixels wide, nothing scrolls sideways.
@@ -57,4 +58,4 @@ Before merging:
 
 **Delivery:** One pull request with test results and screenshots, plus your private page rebuilt from the finished version. Merging and releasing each need your OK.
 
-**Approval:** Not approved. This is a draft that Shawn is still reading and may change. Do not build it: summarize it and ask for approval first.
+**Approval:** Approved by Shawn on 2026-12-25. Finish the Before starting tasks before building.
