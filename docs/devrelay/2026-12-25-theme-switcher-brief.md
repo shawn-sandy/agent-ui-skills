@@ -6,7 +6,7 @@ repo: shawn-sandy/auk
 priority: Medium
 difficulty: Medium
 artifact: https://claude.ai/artifact/NeRWaNKkWXx1t56vMB4BsC
-published: db822c32b928
+published: 1d4ce4217a67
 ---
 
 # Implementation brief: Auk theme switcher
@@ -27,13 +27,18 @@ published: db822c32b928
 
 - The page works offline, with no framework or install, and passes Auk's portability check.
 - Page code is type-checked JavaScript.
-- Auk is public. It ships with made-up example brands only; your own design systems stay on your private page.
+- Auk is public. It ships with only the one or two base design systems you choose to share; the rest stay on your private page.
 - Settings with no match stay on the default. The page never invents a color.
-- Ships in Auk 1.0, so it must be merged before the release candidate on January 11, 2027. The final release is planned for about January 24.
+- Ships in Auk 1.0, so it must be merged before the release candidate on January 11, 2027. The final release is planned for January 25.
 - Not included: editing a design system on the page, a setting for heading fonts, or components for the compose, theme and video feed skills.
 - Fixed separately, also before the release candidate, because they change the button itself: the delete button's label is hard to read in several themes, and its border takes the brand's main color.
 
 **Developer handoff:**
+
+Before starting:
+
+- [ ] Turn Auk's components into a Claude Design file and clean up their styles there, before January 4, so the page shows the updated look.
+- [ ] Choose one or two base design systems to share publicly, so people have something to test with.
 
 Before merging:
 
@@ -42,7 +47,7 @@ Before merging:
 **Acceptance criteria:**
 
 - [ ] `npm run check` passes, with a new test that fails when the page is out of date with the component code.
-- [ ] A browser test switches through every example brand and finds each component's color, corners and font changed.
+- [ ] A browser test switches through every design system it ships with and finds each component's color, corners and font changed.
 - [ ] A browser test finds a deliberately unreadable brand listed by the readability check.
 - [ ] With two brands side by side, the dialog, popovers and tabs on each side work by keyboard without affecting the other.
 - [ ] At 375 pixels wide, nothing scrolls sideways.
