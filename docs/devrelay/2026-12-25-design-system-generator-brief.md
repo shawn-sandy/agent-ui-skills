@@ -1,11 +1,11 @@
 ---
-status: draft
+status: approved
 created: 2026-12-25
 updated: 2026-12-25
 repo: shawn-sandy/auk
 priority: Medium
 difficulty: Medium
-artifact: https://claude.ai/artifact/4ktLhKj2EDb4MNFcXAUGwy
+artifact: 1e6c0987-a20d-4b43-8c07-45982d6238d8
 published: 4d538d938cd9
 ---
 
@@ -46,4 +46,4 @@ published: 4d538d938cd9
 
 **Delivery:** One pull request with test results, screenshots and one sample design system. Merging and releasing each need your OK.
 
-**Approval:** Not approved. This is a draft. Do not build it: summarize it and ask for approval first.
+**Approval:** Approved by Shawn on 2026-12-25. Do not start building until Auk 1.0 has shipped and the theme switcher is built.
