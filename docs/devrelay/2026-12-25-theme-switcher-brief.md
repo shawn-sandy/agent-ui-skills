@@ -3,15 +3,18 @@ status: approved
 created: 2026-12-25
 updated: 2026-12-25
 repo: shawn-sandy/auk
+issue: https://github.com/shawn-sandy/auk/issues/77
 priority: Medium
 difficulty: Medium
 artifact: https://claude.ai/artifact/NeRWaNKkWXx1t56vMB4BsC
-published: ab915e0b06a0
+published: 96e6d5109101
 ---
 
 # Implementation brief: Auk theme switcher
 
 **View:** [Brief](https://claude.ai/artifact/NeRWaNKkWXx1t56vMB4BsC) and [working prototype](https://claude.ai/artifact/Cq3ojaoNYwDuD9hkmZNmMp)
+
+**Issue:** [#77](https://github.com/shawn-sandy/auk/issues/77)
 
 **Goal:** Give a team one page that shows every Auk component and restyles them all when they pick a design system, so they can choose and check a look before building with it.
 
