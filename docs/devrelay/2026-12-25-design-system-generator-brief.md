@@ -1,17 +1,20 @@
 ---
-status: draft
+status: approved
 created: 2026-12-25
 updated: 2026-12-25
 repo: shawn-sandy/auk
+issue: https://github.com/shawn-sandy/auk/issues/79
 priority: Medium
 difficulty: Medium
-artifact: https://claude.ai/artifact/4ktLhKj2EDb4MNFcXAUGwy
-published: 4d538d938cd9
+artifact: 1e6c0987-a20d-4b43-8c07-45982d6238d8
+published: 6533bd28c392
 ---
 
 # Implementation brief: Design system generator for Auk
 
 **View:** [artifact page](https://claude.ai/artifact/4ktLhKj2EDb4MNFcXAUGwy)
+
+**Issue:** [#79](https://github.com/shawn-sandy/auk/issues/79)
 
 **Goal:** Let a team with no design system answer a few questions and get one they can use with Auk, so they can see every component in their own look instead of starting from a blank page.
 
@@ -46,4 +49,4 @@ published: 4d538d938cd9
 
 **Delivery:** One pull request with test results, screenshots and one sample design system. Merging and releasing each need your OK.
 
-**Approval:** Not approved. This is a draft. Do not build it: summarize it and ask for approval first.
+**Approval:** Approved by Shawn on 2026-12-25. Do not start building until Auk 1.0 has shipped and the theme switcher is built.
